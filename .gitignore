@@ -1,0 +1,314 @@
+# =====================================================
+# Node.js / React Frontend
+# =====================================================
+
+# Dependencies
+node_modules/
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Production
+/build
+/dist
+/management-app/build
+/patient-app/build
+
+# =====================================================
+# Java / Spring Boot Backend
+# =====================================================
+
+# Compiled class files
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+.gradle/
+build/
+!gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Spring Boot
+spring-boot-*.log
+application-*.properties
+!application.properties
+!application-dev.properties
+!application-prod.properties
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# =====================================================
+# Database
+# =====================================================
+
+# PostgreSQL dumps
+*.sql.backup
+*.dump
+*.pgdump
+
+# =====================================================
+# Environment & Secrets
+# =====================================================
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+
+# Database credentials
+database.properties
+application-secrets.properties
+
+# SSL/TLS Certificates
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# =====================================================
+# IDE & Editors
+# =====================================================
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+.idea_modules/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.loadpath
+.recommenders
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# NetBeans
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# Other editors
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.sublime-workspace
+*.sublime-project
+
+# =====================================================
+# Operating System
+# =====================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# =====================================================
+# Build & Package Managers
+# =====================================================
+
+# =====================================================
+# Build & Package Managers
+# =====================================================
+
+# npm
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Cache files
+.cache/
+.eslintcache
+.stylelintcache
+.npm
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# Package files
+*.tgz
+package-lock.json
+yarn.lock
+# pnpm-lock.yaml (uncomment to ignore)
+
+# =====================================================
+# Testing & Coverage
+# =====================================================
+
+# Test results
+test-results/
+coverage/
+*.lcov
+.nyc_output
+
+# Jest
+jest-coverage/
+
+# =====================================================
+# Medical App Specific
+# =====================================================
+
+# Sensitive medical data (test files should not contain real patient data)
+*.patient-data
+*.medical-records
+*.hipaa-data
+
+# Database files (local development)
+*.db
+*.sqlite
+*.sqlite3
+
+# Compliance & audit logs
+audit-logs/
+compliance-reports/
+
+# Medical image uploads (large files)
+uploads/
+temp/
+tmp/
+*.dicom
+
+# =====================================================
+# Security & Credentials
+# =====================================================
+
+# JWT secrets
+jwt.secret
+*.secret
+
+# API keys
+api-keys.txt
+credentials.json
+
+# =====================================================
+# Deployment & Cloud
+# =====================================================
+
+# Vercel
+.vercel/
+
+# Netlify
+.netlify
+
+# Serverless
+.serverless/
+
+# Docker
+docker-compose.override.yml
+.dockerignore
+
+# Kubernetes
+*.kubeconfig
+
+# =====================================================
+# Miscellaneous
+# =====================================================
+
+# Large media files
+*.mp4
+*.tiff
+*.avi
+*.flv
+*.mov
+*.wmv
+
+# Compiled output
+*.min.js
+*.bundle.js
+*.min.css
+
+# Debug files
+debug/
+
+# Service worker
+sw.*
+
+# Temporary files
+*.log
+*.tmp
+*.temp
+*.swp
+*.bak
+*~
+
+# Sentry
+.sentryclirc
+
+# TypeScript
+*.tsbuildinfo
+
+# Microbundle cache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Storybook
+storybook-static/

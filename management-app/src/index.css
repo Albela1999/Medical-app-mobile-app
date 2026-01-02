@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-medical-500 hover:bg-medical-600 text-white font-medium py-2 px-4 rounded-lg transition-colors;
+  }
+  
+  .btn-secondary {
+    @apply bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors;
+  }
+  
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-100 p-6;
+  }
+  
+  .input-field {
+    @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-medical-500 focus:border-transparent;
+  }
+  
+  .sidebar-link {
+    @apply flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors;
+  }
+  
+  .sidebar-link-active {
+    @apply flex items-center space-x-3 px-3 py-2 rounded-lg bg-medical-500 text-white;
+  }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.animate-scaleIn {
+  animation: scaleIn 0.15s ease-out;
+}
+
+
+/* add to index.css */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px) scale(.995); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-fadeIn {
+  animation: fadeIn .18s ease-out both;
+}
+
+.input-box {
+  @apply p-3 border rounded-xl bg-white/70 backdrop-blur-sm shadow-inner outline-none text-gray-800;
+}
+
+.input-area {
+  @apply w-full p-3 border rounded-xl bg-white/70 backdrop-blur-sm shadow-inner outline-none text-gray-800;
+}
+
+.btn-primary {
+  @apply px-4 py-2 rounded-xl bg-indigo-600 text-white shadow hover:shadow-lg transition;
+}
+
+.btn-secondary {
+  @apply px-4 py-2 rounded-xl border text-gray-700 bg-white/60 hover:bg-gray-100 transition;
+}
+
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}

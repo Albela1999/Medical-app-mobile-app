@@ -1,0 +1,732 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { 
+    InputField, 
+    SelectField, 
+    CheckboxField, 
+    TextareaField,
+    LoadingButton, 
+    FormSection, 
+    Alert 
+} from '../components/FormComponents';
+import { 
+    validateEmail, 
+    validatePhone, 
+    validatePassword,
+    validateHPRId,
+    validateLicenseNumber,
+    validateNMCRegistration,
+    getPasswordStrength,
+    getValidationMessage 
+} from '../utils/formValidation';
+
+/**
+ * Doctor Registration Form
+ * Compliant with: HPR (Health Professional Registry), NMC, ABDM, DPDP Act 2023/2025
+ */
+const DoctorRegistration = () => {
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const [fieldErrors, setFieldErrors] = useState({});
+    const [passwordStrength, setPasswordStrength] = useState(null);
+    
+    const [formData, setFormData] = useState({
+        // Personal Information
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        dateOfBirth: '',
+        gender: 'MALE',
+        password: '',
+        confirmPassword: '',
+        
+        // Professional Information (HPR Compliant)
+        hprId: '', // Health Professional Registry ID (Optional but recommended)
+        nmcRegistrationNumber: '', // National Medical Commission (Mandatory)
+        stateMedicalCouncil: '', // State Medical Council Name (Mandatory)
+        councilRegistrationYear: '', // Year of registration (Mandatory)
+        licenseNumber: '', // Medical Practice License (Mandatory)
+        licenseValidUntil: '', // License expiry date (Mandatory)
+        
+        // Specialization & Qualifications
+        specialization: '',
+        qualification: '', // e.g., MBBS, MD, MS
+        experience: '', // Years of experience
+        consultationFee: '',
+        
+        // Work Location
+        hospitalAffiliation: '', // Facility name
+        hfrId: '', // Health Facility Registry ID (if applicable)
+        workAddressLine1: '',
+        workAddressLine2: '',
+        workCity: '',
+        workState: '',
+        workPincode: '',
+        
+        // Contact & Availability
+        emergencyContact: '',
+        preferredLanguage: 'English',
+        availableDays: [],
+        
+        // DPDP Act 2023/2025 Compliance
+        consentTermsAccepted: false,
+        consentCodeOfConduct: false,
+        consentDataSharing: false,
+        consentAbdmLinking: false,
+        dataRetentionAcknowledged: false
+    });
+
+    const handleChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        const newValue = type === 'checkbox' ? checked : value;
+        
+        setFormData({
+            ...formData,
+            [name]: newValue
+        });
+
+        // Clear field error when user starts typing
+        if (fieldErrors[name]) {
+            setFieldErrors({
+                ...fieldErrors,
+                [name]: ''
+            });
+        }
+
+        // Real-time password strength check
+        if (name === 'password') {
+            setPasswordStrength(getPasswordStrength(value));
+        }
+
+        // Real-time validation
+        if (value && !checked) {
+            const errorMsg = getValidationMessage(name, value);
+            if (errorMsg) {
+                setFieldErrors({
+                    ...fieldErrors,
+                    [name]: errorMsg
+                });
+            }
+        }
+    };
+
+    const validateForm = () => {
+        const errors = {};
+        
+        // Email validation
+        if (!validateEmail(formData.email)) {
+            errors.email = 'Please enter a valid email address';
+        }
+        
+        // Phone validation
+        if (!validatePhone(formData.phone)) {
+            errors.phone = 'Please enter a valid 10-digit phone number starting with 6-9';
+        }
+        
+        // Password validation
+        if (!validatePassword(formData.password)) {
+            errors.password = 'Password must be at least 8 characters with uppercase, lowercase, number, and special character';
+        }
+        
+        if (formData.password !== formData.confirmPassword) {
+            errors.confirmPassword = 'Passwords do not match';
+        }
+        
+        // HPR ID validation (optional but if provided, must be valid)
+        if (formData.hprId && !validateHPRId(formData.hprId)) {
+            errors.hprId = 'Please enter a valid HPR ID';
+        }
+        
+        // NMC Registration validation (mandatory)
+        if (!validateNMCRegistration(formData.nmcRegistrationNumber)) {
+            errors.nmcRegistrationNumber = 'NMC Registration Number is required';
+        }
+        
+        // License Number validation (mandatory)
+        if (!validateLicenseNumber(formData.licenseNumber)) {
+            errors.licenseNumber = 'Valid medical license number is required';
+        }
+        
+        // Mandatory fields
+        if (!formData.stateMedicalCouncil) {
+            errors.stateMedicalCouncil = 'State Medical Council is required';
+        }
+        
+        if (!formData.councilRegistrationYear || formData.councilRegistrationYear > new Date().getFullYear()) {
+            errors.councilRegistrationYear = 'Valid registration year is required';
+        }
+        
+        if (!formData.licenseValidUntil) {
+            errors.licenseValidUntil = 'License validity date is required';
+        }
+        
+        if (!formData.specialization) {
+            errors.specialization = 'Specialization is required';
+        }
+        
+        if (!formData.qualification) {
+            errors.qualification = 'Medical qualification is required';
+        }
+        
+        // Consent validations (DPDP Act)
+        if (!formData.consentTermsAccepted) {
+            errors.consentTermsAccepted = 'You must accept the Terms & Conditions';
+        }
+        
+        if (!formData.consentCodeOfConduct) {
+            errors.consentCodeOfConduct = 'You must accept the Medical Code of Conduct';
+        }
+        
+        if (!formData.consentDataSharing) {
+            errors.consentDataSharing = 'Data sharing consent is required for professional registration';
+        }
+        
+        setFieldErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+        setSuccess('');
+        
+        if (!validateForm()) {
+            setError('Please fix the errors in the form before submitting');
+            return;
+        }
+        
+        setLoading(true);
+
+        const registrationData = {
+            ...formData,
+            consentTimestamp: new Date().toISOString(),
+            dpdpCompliant: true,
+            hprCompliant: true,
+            nmcCompliant: true,
+            practitionerRole: 'doctor'
+        };
+        delete registrationData.confirmPassword;
+
+        try {
+            const response = await axios.post(
+                'http://localhost:8081/api/v1/auth/register/doctor',
+                registrationData
+            );
+
+            if (response.data.success || response.status === 200) {
+                setSuccess('Registration successful! Your account is pending verification by the medical council.');
+                setTimeout(() => navigate('/login'), 3000);
+            }
+        } catch (error) {
+            setError(error.response?.data?.message || 'Registration failed. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const specializationOptions = [
+        { value: '', label: 'Select Specialization' },
+        { value: 'GENERAL_MEDICINE', label: 'General Medicine' },
+        { value: 'CARDIOLOGY', label: 'Cardiology' },
+        { value: 'ORTHOPEDICS', label: 'Orthopedics' },
+        { value: 'PEDIATRICS', label: 'Pediatrics' },
+        { value: 'GYNECOLOGY', label: 'Gynecology' },
+        { value: 'DERMATOLOGY', label: 'Dermatology' },
+        { value: 'NEUROLOGY', label: 'Neurology' },
+        { value: 'PSYCHIATRY', label: 'Psychiatry' },
+        { value: 'RADIOLOGY', label: 'Radiology' },
+        { value: 'ANESTHESIOLOGY', label: 'Anesthesiology' },
+        { value: 'SURGERY', label: 'Surgery' },
+        { value: 'OPHTHALMOLOGY', label: 'Ophthalmology' },
+        { value: 'ENT', label: 'ENT' },
+        { value: 'DENTISTRY', label: 'Dentistry' },
+        { value: 'OTHER', label: 'Other' }
+    ];
+
+    const stateMedicalCouncils = [
+        { value: '', label: 'Select State Medical Council' },
+        { value: 'MAHARASHTRA', label: 'Maharashtra Medical Council' },
+        { value: 'DELHI', label: 'Delhi Medical Council' },
+        { value: 'KARNATAKA', label: 'Karnataka Medical Council' },
+        { value: 'TAMIL_NADU', label: 'Tamil Nadu Medical Council' },
+        { value: 'WEST_BENGAL', label: 'West Bengal Medical Council' },
+        { value: 'GUJARAT', label: 'Gujarat Medical Council' },
+        { value: 'RAJASTHAN', label: 'Rajasthan Medical Council' },
+        { value: 'UTTAR_PRADESH', label: 'Uttar Pradesh Medical Council' },
+        { value: 'KERALA', label: 'Kerala Medical Council' },
+        { value: 'ANDHRA_PRADESH', label: 'Andhra Pradesh Medical Council' },
+        { value: 'TELANGANA', label: 'Telangana Medical Council' },
+        { value: 'OTHER', label: 'Other State Council' }
+    ];
+
+    const genderOptions = [
+        { value: 'MALE', label: 'Male' },
+        { value: 'FEMALE', label: 'Female' },
+        { value: 'OTHER', label: 'Other' }
+    ];
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-green-50 to-teal-100 py-12 px-4">
+            <div className="max-w-5xl mx-auto">
+                <div className="bg-white rounded-2xl shadow-2xl p-8">
+                    {/* Header */}
+                    <div className="text-center mb-8">
+                        <div className="text-6xl mb-3">👨‍⚕️</div>
+                        <h1 className="text-4xl font-extrabold text-gray-900">Doctor Registration</h1>
+                        <p className="text-gray-600 mt-2">ABDM HPR & DPDP Act 2023/2025 Compliant</p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Personal Information Section */}
+                        <div className="bg-gray-50 p-6 rounded-lg">
+                            <h2 className="text-xl font-bold text-gray-800 mb-4">👤 Personal Information</h2>
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        First Name *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="firstName"
+                                        value={formData.firstName}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Last Name *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="lastName"
+                                        value={formData.lastName}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Email *
+                                    </label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Phone (10 digits) *
+                                    </label>
+                                    <input
+                                        type="tel"
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        pattern="[0-9]{10}"
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Date of Birth *
+                                    </label>
+                                    <input
+                                        type="date"
+                                        name="dateOfBirth"
+                                        value={formData.dateOfBirth}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Gender *
+                                    </label>
+                                    <select
+                                        name="gender"
+                                        value={formData.gender}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    >
+                                        <option value="MALE">Male</option>
+                                        <option value="FEMALE">Female</option>
+                                        <option value="OTHER">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Professional Information Section */}
+                        <div className="bg-green-50 p-6 rounded-lg">
+                            <h2 className="text-xl font-bold text-gray-800 mb-4">🩺 Professional Information</h2>
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Specialization *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="specialization"
+                                        value={formData.specialization}
+                                        onChange={handleChange}
+                                        placeholder="e.g., Cardiology, Pediatrics"
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Qualification *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="qualification"
+                                        value={formData.qualification}
+                                        onChange={handleChange}
+                                        placeholder="e.g., MBBS, MD"
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Years of Experience *
+                                    </label>
+                                    <input
+                                        type="number"
+                                        name="experienceYears"
+                                        value={formData.experienceYears}
+                                        onChange={handleChange}
+                                        min="0"
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Consultation Fee (₹) *
+                                    </label>
+                                    <input
+                                        type="number"
+                                        name="consultationFee"
+                                        value={formData.consultationFee}
+                                        onChange={handleChange}
+                                        min="0"
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* ABDM HPR Compliance Section */}
+                        <div className="bg-blue-50 p-6 rounded-lg">
+                            <h2 className="text-xl font-bold text-gray-800 mb-4">🏥 ABDM HPR Registration Details</h2>
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        HPR ID (if available)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="hprId"
+                                        value={formData.hprId}
+                                        onChange={handleChange}
+                                        placeholder="Healthcare Professional Registry ID"
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        NMC Registration Number *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="nmcRegistration"
+                                        value={formData.nmcRegistration}
+                                        onChange={handleChange}
+                                        placeholder="National Medical Commission"
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        State Medical Council *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="stateMedicalCouncil"
+                                        value={formData.stateMedicalCouncil}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Council Registration Year *
+                                    </label>
+                                    <input
+                                        type="number"
+                                        name="councilRegistrationYear"
+                                        value={formData.councilRegistrationYear}
+                                        onChange={handleChange}
+                                        min="1950"
+                                        max="2025"
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        License Number *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="licenseNumber"
+                                        value={formData.licenseNumber}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        License Valid Until *
+                                    </label>
+                                    <input
+                                        type="date"
+                                        name="licenseValidUntil"
+                                        value={formData.licenseValidUntil}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Address Section */}
+                        <div className="bg-gray-50 p-6 rounded-lg">
+                            <h2 className="text-xl font-bold text-gray-800 mb-4">📍 Address</h2>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Address Line 1 *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="addressLine1"
+                                        value={formData.addressLine1}
+                                        onChange={handleChange}
+                                        required
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                    />
+                                </div>
+                                <div className="grid md:grid-cols-3 gap-6">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            City *
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name="city"
+                                            value={formData.city}
+                                            onChange={handleChange}
+                                            required
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            State *
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name="state"
+                                            value={formData.state}
+                                            onChange={handleChange}
+                                            required
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            Pincode *
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name="pincode"
+                                            value={formData.pincode}
+                                            onChange={handleChange}
+                                            pattern="[0-9]{6}"
+                                            required
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Password Section */}
+                        <div className="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Password *
+                                </label>
+                                <input
+                                    type="password"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    required
+                                    minLength={8}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Confirm Password *
+                                </label>
+                                <input
+                                    type="password"
+                                    name="confirmPassword"
+                                    value={formData.confirmPassword}
+                                    onChange={handleChange}
+                                    required
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                                />
+                            </div>
+                        </div>
+
+                        {/* DPDP Act Consent Section */}
+                        <div className="bg-green-50 border-2 border-green-200 rounded-xl p-6 space-y-4">
+                            <h3 className="text-lg font-bold text-green-900 mb-4">
+                                🔒 Professional Consent & Data Protection (DPDP Act 2023/2025)
+                            </h3>
+                            
+                            <div className="space-y-3">
+                                <label className="flex items-start space-x-3">
+                                    <input
+                                        type="checkbox"
+                                        name="consentTermsAccepted"
+                                        checked={formData.consentTermsAccepted}
+                                        onChange={handleChange}
+                                        required
+                                        className="mt-1 h-5 w-5 text-green-600"
+                                    />
+                                    <span className="text-sm text-gray-700">
+                                        <strong>* I accept the Terms & Conditions</strong> and Privacy Policy for healthcare professionals
+                                    </span>
+                                </label>
+
+                                <label className="flex items-start space-x-3">
+                                    <input
+                                        type="checkbox"
+                                        name="consentCodeOfConduct"
+                                        checked={formData.consentCodeOfConduct}
+                                        onChange={handleChange}
+                                        required
+                                        className="mt-1 h-5 w-5 text-green-600"
+                                    />
+                                    <span className="text-sm text-gray-700">
+                                        <strong>* I agree to abide by the Medical Code of Conduct</strong> and ethical guidelines
+                                    </span>
+                                </label>
+
+                                <label className="flex items-start space-x-3">
+                                    <input
+                                        type="checkbox"
+                                        name="consentDataSharing"
+                                        checked={formData.consentDataSharing}
+                                        onChange={handleChange}
+                                        required
+                                        className="mt-1 h-5 w-5 text-green-600"
+                                    />
+                                    <span className="text-sm text-gray-700">
+                                        <strong>* I consent to share my professional data</strong> with patients and healthcare facilities (ABDM compliant)
+                                    </span>
+                                </label>
+
+                                <label className="flex items-start space-x-3">
+                                    <input
+                                        type="checkbox"
+                                        name="consentHprVerification"
+                                        checked={formData.consentHprVerification}
+                                        onChange={handleChange}
+                                        className="mt-1 h-5 w-5 text-green-600"
+                                    />
+                                    <span className="text-sm text-gray-700">
+                                        I consent to HPR (Healthcare Professional Registry) verification with ABDM
+                                    </span>
+                                </label>
+
+                                <label className="flex items-start space-x-3">
+                                    <input
+                                        type="checkbox"
+                                        name="dataRetentionConsent"
+                                        checked={formData.dataRetentionConsent}
+                                        onChange={handleChange}
+                                        className="mt-1 h-5 w-5 text-green-600"
+                                    />
+                                    <span className="text-sm text-gray-700">
+                                        I consent to retention of my professional records as per DPDP Act regulations
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div className="bg-white border border-green-300 rounded-lg p-3 mt-4">
+                                <p className="text-xs text-gray-600">
+                                    <strong>Your Rights:</strong> You can withdraw consent, request data deletion, or export your data anytime from your account settings as per DPDP Act 2023/2025. Your professional credentials will be verified before account activation.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Error Message */}
+                        {error && (
+                            <div className="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg">
+                                <p className="text-sm">{error}</p>
+                            </div>
+                        )}
+
+                        {/* Submit Button */}
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className={`w-full flex justify-center py-4 px-4 border border-transparent rounded-lg shadow-lg text-lg font-semibold text-white 
+                                ${loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'}`}
+                        >
+                            {loading ? 'Registering...' : 'Register as Doctor'}
+                        </button>
+
+                        <div className="text-center">
+                            <p className="text-sm text-gray-600">
+                                Already registered?{' '}
+                                <a href="/login" className="font-medium text-green-600 hover:text-green-500">
+                                    Login here
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default DoctorRegistration;

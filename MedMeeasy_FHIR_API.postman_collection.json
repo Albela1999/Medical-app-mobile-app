@@ -1,0 +1,360 @@
+{
+  "info": {
+    "name": "MedMeeasy FHIR R4 API",
+    "description": "Complete FHIR R4 API test collection for MedMeeasy Medical Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "FHIR Capability Statement",
+      "item": [
+        {
+          "name": "Get Capability Statement",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/metadata",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "metadata"]
+            },
+            "description": "Retrieve server capability statement - tells external systems what this FHIR server supports"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patient Resource",
+      "item": [
+        {
+          "name": "Search All Patients",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Patient",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Patient"]
+            },
+            "description": "Search for all patients"
+          }
+        },
+        {
+          "name": "Search Patient by Name",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Patient?name=John",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Patient"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "John"
+                }
+              ]
+            },
+            "description": "Search patients by name (partial match)"
+          }
+        },
+        {
+          "name": "Search Patient by Email",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Patient?email=john.smith@example.com",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Patient"],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "john.smith@example.com"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Patient by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Patient/PT-001",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Patient", "PT-001"]
+            },
+            "description": "Retrieve specific patient by FHIR ID"
+          }
+        },
+        {
+          "name": "Create Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"name\": [\n    {\n      \"use\": \"official\",\n      \"family\": \"Doe\",\n      \"given\": [\"Jane\"]\n    }\n  ],\n  \"telecom\": [\n    {\n      \"system\": \"phone\",\n      \"value\": \"+91-9876543210\"\n    },\n    {\n      \"system\": \"email\",\n      \"value\": \"jane.doe@example.com\"\n    }\n  ],\n  \"gender\": \"female\",\n  \"birthDate\": \"1992-03-15\",\n  \"active\": true,\n  \"address\": [\n    {\n      \"use\": \"home\",\n      \"line\": [\"456 Oak Street\"],\n      \"city\": \"Pune\",\n      \"state\": \"Maharashtra\",\n      \"postalCode\": \"411001\",\n      \"country\": \"India\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Patient",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Patient"]
+            },
+            "description": "Create new patient resource"
+          }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"id\": \"PT-001\",\n  \"name\": [\n    {\n      \"use\": \"official\",\n      \"family\": \"Smith\",\n      \"given\": [\"John\", \"Michael\"]\n    }\n  ],\n  \"telecom\": [\n    {\n      \"system\": \"phone\",\n      \"value\": \"+91-9999999999\"\n    }\n  ],\n  \"gender\": \"male\",\n  \"birthDate\": \"1990-05-15\",\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Patient/PT-001",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Patient", "PT-001"]
+            }
+          }
+        },
+        {
+          "name": "Delete Patient",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Patient/PT-004",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Patient", "PT-004"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Practitioner Resource",
+      "item": [
+        {
+          "name": "Search Practitioners",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Practitioner",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Practitioner"]
+            }
+          }
+        },
+        {
+          "name": "Search Practitioner by Specialty",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Practitioner?specialty=Cardiology",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Practitioner"],
+              "query": [
+                {
+                  "key": "specialty",
+                  "value": "Cardiology"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Practitioner by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Practitioner/DR-001",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Practitioner", "DR-001"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointment Resource",
+      "item": [
+        {
+          "name": "Search Appointments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Appointment",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Appointment"]
+            }
+          }
+        },
+        {
+          "name": "Search Appointments by Patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Appointment?patient=PT-001",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Appointment"],
+              "query": [
+                {
+                  "key": "patient",
+                  "value": "PT-001"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Appointments by Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Appointment?status=booked",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Appointment"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "booked"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Appointment by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Appointment/APT-001",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Appointment", "APT-001"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Observation Resource",
+      "item": [
+        {
+          "name": "Search Observations by Patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Observation?patient=PT-001",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Observation"],
+              "query": [
+                {
+                  "key": "patient",
+                  "value": "PT-001"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Vital Signs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Observation?patient=PT-001&category=vital-signs",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Observation"],
+              "query": [
+                {
+                  "key": "patient",
+                  "value": "PT-001"
+                },
+                {
+                  "key": "category",
+                  "value": "vital-signs"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Observation by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/r4/Observation/OBS-001",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "r4", "Observation", "OBS-001"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081/api",
+      "type": "string"
+    }
+  ]
+}
