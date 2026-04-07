@@ -5,7 +5,7 @@ import Footer from '../components/Footer';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import SuccessMessage from '../components/SuccessMessage';
-import { emailVerificationAPI } from '../utils/api';
+import { emailVerificationAPI } from "../services/api";
 
 const VerificationEmailSent = () => {
   const location = useLocation();

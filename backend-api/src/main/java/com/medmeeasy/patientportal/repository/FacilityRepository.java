@@ -12,76 +12,85 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Facility Repository - Data Access Layer for Facility entity
- */
 @Repository
 public interface FacilityRepository extends JpaRepository<Facility, UUID> {
 
-    // Find by facility type
+    // 🔹 Find by facility type
     List<Facility> findByFacilityTypeAndIsActiveTrue(FacilityType facilityType);
-    
-    // Find by facility type (string)
+
+    // 🔹 Find by facility type (string)
     @Query("SELECT f FROM Facility f WHERE UPPER(CAST(f.facilityType AS string)) = UPPER(:type) AND f.isActive = true")
     List<Facility> findByFacilityType(@Param("type") String type);
 
-    // Find by city
+    // 🔹 Find by city
     List<Facility> findByCityAndIsActiveTrue(String city);
-    
-    // Find by city (simple)
+
+    // 🔹 Find by city (custom)
     @Query("SELECT f FROM Facility f WHERE f.city = :city AND f.isActive = true")
     List<Facility> findByCity(@Param("city") String city);
 
-    // Find by state
+    // 🔹 Find by state
     List<Facility> findByStateAndIsActiveTrue(String state);
 
-    // Find by registration number
+    // 🔹 Find by registration number
     Optional<Facility> findByRegistrationNumber(String registrationNumber);
 
-    // Find by HIP ID (ABDM)
+    // 🔹 Find by HIP ID
     Optional<Facility> findByHipId(String hipId);
 
-    // Search by name
-    @Query("SELECT f FROM Facility f WHERE " +
-           "LOWER(f.facilityName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
-           "AND f.isActive = true")
+    // 🔹 Search by name
+    @Query("SELECT f FROM Facility f WHERE LOWER(f.facilityName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) AND f.isActive = true")
     List<Facility> searchByName(@Param("searchTerm") String searchTerm);
 
-    // Find facilities with emergency services
+    // 🔹 Emergency facilities
     List<Facility> findByEmergencyServicesTrueAndIsActiveTrue();
 
-    // Find facilities with available beds
-    @Query("SELECT f FROM Facility f WHERE f.availableBeds > 0 " +
-           "AND f.isActive = true ORDER BY f.availableBeds DESC")
+    // 🔹 Available beds
+    @Query("SELECT f FROM Facility f WHERE f.availableBeds > 0 AND f.isActive = true ORDER BY f.availableBeds DESC")
     List<Facility> findFacilitiesWithAvailableBeds();
 
-    // Find facilities with available ICU beds
-    @Query("SELECT f FROM Facility f WHERE f.availableIcuBeds > 0 " +
-           "AND f.isActive = true ORDER BY f.availableIcuBeds DESC")
+    // 🔹 ICU beds
+    @Query("SELECT f FROM Facility f WHERE f.availableIcuBeds > 0 AND f.isActive = true ORDER BY f.availableIcuBeds DESC")
     List<Facility> findFacilitiesWithAvailableIcuBeds();
 
-    // Find top-rated facilities
-    @Query("SELECT f FROM Facility f WHERE f.averageRating >= :minRating " +
-           "AND f.isActive = true AND f.isVerified = true " +
-           "ORDER BY f.averageRating DESC, f.totalReviews DESC")
+    // 🔹 Top rated
+    @Query("SELECT f FROM Facility f WHERE f.averageRating >= :minRating AND f.isActive = true AND f.isVerified = true ORDER BY f.averageRating DESC, f.totalReviews DESC")
     List<Facility> findTopRatedFacilities(@Param("minRating") BigDecimal minRating);
 
-    // Find facilities by location (nearby) - Using Haversine formula
-    @Query(value = "SELECT * FROM healthcare_providers.facilities f WHERE " +
-           "f.is_active = true AND f.is_verified = true AND " +
-           "f.latitude IS NOT NULL AND f.longitude IS NOT NULL AND " +
-           "(6371000 * acos(cos(radians(:latitude)) * cos(radians(f.latitude)) * " +
-           "cos(radians(f.longitude) - radians(:longitude)) + " +
-           "sin(radians(:latitude)) * sin(radians(f.latitude)))) <= :radiusMeters " +
-           "ORDER BY (6371000 * acos(cos(radians(:latitude)) * cos(radians(f.latitude)) * " +
-           "cos(radians(f.longitude) - radians(:longitude)) + " +
-           "sin(radians(:latitude)) * sin(radians(f.latitude))))",
-           nativeQuery = true)
-    List<Facility> findNearbyFacilities(@Param("latitude") BigDecimal latitude,
-                                       @Param("longitude") BigDecimal longitude,
-                                       @Param("radiusMeters") int radiusMeters);
+    // 🔥🔥🔥 FINAL FIXED NEARBY QUERY (NO SCHEMA)
+    @Query(value = """
+        SELECT *
+        FROM facilities f
+        WHERE f.is_active = true
+        AND f.is_verified = true
+        AND f.latitude IS NOT NULL
+        AND f.longitude IS NOT NULL
+        AND (
+            6371000 * acos(
+                cos(radians(:latitude)) *
+                cos(radians(f.latitude)) *
+                cos(radians(f.longitude) - radians(:longitude)) +
+                sin(radians(:latitude)) *
+                sin(radians(f.latitude))
+            )
+        ) <= :radiusMeters
+        ORDER BY (
+            6371000 * acos(
+                cos(radians(:latitude)) *
+                cos(radians(f.latitude)) *
+                cos(radians(f.longitude) - radians(:longitude)) +
+                sin(radians(:latitude)) *
+                sin(radians(f.latitude))
+            )
+        )
+    """, nativeQuery = true)
+    List<Facility> findNearbyFacilities(
+            @Param("latitude") BigDecimal latitude,
+            @Param("longitude") BigDecimal longitude,
+            @Param("radiusMeters") int radiusMeters
+    );
 
-    // Advanced search
+    // 🔹 Advanced search
     @Query("SELECT f FROM Facility f WHERE " +
            "(:facilityType IS NULL OR f.facilityType = :facilityType) " +
            "AND (:city IS NULL OR f.city = :city) " +
@@ -90,32 +99,34 @@ public interface FacilityRepository extends JpaRepository<Facility, UUID> {
            "AND (:minRating IS NULL OR f.averageRating >= :minRating) " +
            "AND f.isActive = true " +
            "ORDER BY f.averageRating DESC")
-    List<Facility> advancedSearch(@Param("facilityType") FacilityType facilityType,
-                                 @Param("city") String city,
-                                 @Param("state") String state,
-                                 @Param("emergencyServices") Boolean emergencyServices,
-                                 @Param("minRating") BigDecimal minRating);
+    List<Facility> advancedSearch(
+            @Param("facilityType") FacilityType facilityType,
+            @Param("city") String city,
+            @Param("state") String state,
+            @Param("emergencyServices") Boolean emergencyServices,
+            @Param("minRating") BigDecimal minRating
+    );
 
-    // Get all cities
+    // 🔹 Get all cities
     @Query("SELECT DISTINCT f.city FROM Facility f WHERE f.isActive = true ORDER BY f.city")
     List<String> findAllCities();
 
-    // Get all states
+    // 🔹 Get all states
     @Query("SELECT DISTINCT f.state FROM Facility f WHERE f.isActive = true ORDER BY f.state")
     List<String> findAllStates();
 
-    // Count facilities by type
+    // 🔹 Count by type
     long countByFacilityTypeAndIsActiveTrue(FacilityType facilityType);
 
-    // Count active facilities
+    // 🔹 Count active + verified
     long countByIsActiveTrueAndIsVerifiedTrue();
 
-    // Find verified facilities
+    // 🔹 Verified facilities
     List<Facility> findByIsVerifiedTrueAndIsActiveTrue();
-    
-    // Find facilities by verification status
+
     List<Facility> findByIsVerified(Boolean isVerified);
-    
-    // Find pending facilities (not verified and active)
+
+
+    // 🔹 Pending
     List<Facility> findByIsVerifiedFalseAndIsActiveTrue();
 }

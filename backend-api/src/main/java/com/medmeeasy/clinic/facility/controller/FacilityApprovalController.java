@@ -16,6 +16,7 @@ import java.util.List;
 public class FacilityApprovalController {
 
     private final FacilityApprovalService approvalService;
+    
 
     @GetMapping("/pending")
     public List<ClinicFacility> getPending() {

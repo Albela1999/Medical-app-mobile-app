@@ -23,102 +23,74 @@ const MyAppointments = () => {
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(false);
 
-  // Mock appointment data with queue information
-  const mockAppointments = [
-    {
-      id: 1,
-      doctorName: 'Dr. Rajesh Kumar',
-      specialty: 'Cardiology',
-      hospitalName: 'City General Hospital',
-      date: '2025-10-04',
-      time: '10:00 AM',
-      status: 'confirmed',
-      queuePosition: 3,
-      estimatedWaitTime: '15 minutes',
-      totalInQueue: 8,
-      fees: 500,
-      appointmentType: 'Consultation',
-      reason: 'Routine checkup',
-      location: 'Mumbai, Maharashtra',
-      phone: '+91 22 1234 5678'
-    },
-    {
-      id: 2,
-      doctorName: 'Dr. Priya Sharma',
-      specialty: 'Pediatrics',
-      hospitalName: 'Apollo Health Center',
-      date: '2025-10-06',
-      time: '2:30 PM',
-      status: 'pending',
-      queuePosition: null,
-      estimatedWaitTime: null,
-      totalInQueue: null,
-      fees: 400,
-      appointmentType: 'Follow-up',
-      reason: 'Child vaccination',
-      location: 'Delhi, Delhi',
-      phone: '+91 11 9876 5432'
-    },
-    {
-      id: 3,
-      doctorName: 'Dr. Amit Patel',
-      specialty: 'General Medicine',
-      hospitalName: 'Max Super Specialty Clinic',
-      date: '2025-09-28',
-      time: '11:00 AM',
-      status: 'completed',
-      queuePosition: null,
-      estimatedWaitTime: null,
-      totalInQueue: null,
-      fees: 350,
-      appointmentType: 'Consultation',
-      reason: 'Fever and headache',
-      location: 'Bangalore, Karnataka',
-      phone: '+91 80 5555 4444'
-    },
-    {
-      id: 4,
-      doctorName: 'Dr. Sunita Reddy',
-      specialty: 'Dermatology',
-      hospitalName: 'City General Hospital',
-      date: '2025-10-08',
-      time: '4:00 PM',
-      status: 'confirmed',
-      queuePosition: 1,
-      estimatedWaitTime: '5 minutes',
-      totalInQueue: 5,
-      fees: 300,
-      appointmentType: 'Consultation',
-      reason: 'Skin rash examination',
-      location: 'Mumbai, Maharashtra',
-      phone: '+91 22 1234 5678'
-    }
-  ];
-
-  useEffect(() => {
+const fetchAppointments = async () => {
+  try {
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setAppointments(mockAppointments);
-      setLoading(false);
-    }, 1000);
+
+    const patientId = localStorage.getItem("patientId");
+
+    if (!patientId) {
+      alert("No patientId found");
+      return;
+    }
+
+    const res = await fetch(
+      `http://localhost:8080/api/clinic/appointments/patient/${patientId}`
+    );
+
+    if (!res.ok) {
+      throw new Error("Failed to fetch appointments");
+    }
+
+    const data = await res.json();
+
+    console.log("REAL APPOINTMENTS:", data);
+
+    const formatted = Array.isArray(data)
+      ? data.map((a) => ({
+          id: a.appointmentId,
+
+          // ✅ FIXED
+          doctorName: a.doctorName || "Unknown Doctor",
+
+          specialty: a.department || "General",
+          hospitalName: a.clinicId || "Clinic",
+
+          date: a.appointmentDate,
+          time: a.appointmentTime,
+
+          // ✅ FIXED
+          status: a.appointmentStatus?.toLowerCase() || "pending",
+
+          // ✅ REAL QUEUE DATA
+          queuePosition: a.queuePosition,
+          estimatedWaitTime: a.estimatedWait + " min",
+          totalInQueue: a.totalInQueue,
+
+          fees: a.fees,
+          appointmentType: "Consultation",
+          reason: "N/A",
+          location: "India",
+          phone: "N/A",
+        }))
+      : [];
+
+    setAppointments(formatted);
+
+  } catch (err) {
+    console.error("Error fetching appointments", err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+// ✅ CLEAN useEffect (CORRECT)
+useEffect(() => {
+  fetchAppointments();
+}, []);
 
     // Mock socket connection for real-time updates
-    const interval = setInterval(() => {
-      setAppointments(prev => prev.map(appointment => {
-        if (appointment.status === 'confirmed' && appointment.queuePosition > 1) {
-          return {
-            ...appointment,
-            queuePosition: Math.max(1, appointment.queuePosition - Math.floor(Math.random() * 2)),
-            estimatedWaitTime: appointment.queuePosition > 1 ? `${(appointment.queuePosition - 1) * 5} minutes` : '5 minutes'
-          };
-        }
-        return appointment;
-      }));
-    }, 30000); // Update every 30 seconds
-
-    return () => clearInterval(interval);
-  }, []);
+  
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -274,7 +246,9 @@ const MyAppointments = () => {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Estimated Wait:</span>
-                      <span className="font-medium text-green-600">{appointment.estimatedWaitTime}</span>
+                      <span className="font-medium text-green-600">
+  {appointment.estimatedWaitTime}
+</span>
                     </div>
                     
                     <div className="flex justify-between text-sm">
@@ -292,7 +266,8 @@ const MyAppointments = () => {
                     <div 
                       className="bg-blue-500 h-2 rounded-full transition-all duration-500"
                       style={{ 
-                        width: `${100 - ((appointment.queuePosition - 1) / appointment.totalInQueue * 100)}%` 
+                        width: appointment.totalInQueue
+  ? `${100 - ((appointment.queuePosition - 1) / appointment.totalInQueue * 100)}%`: "0%"
                       }}
                     />
                   </div>
@@ -424,7 +399,9 @@ const MyAppointments = () => {
                         <div className="bg-blue-100 rounded-lg p-4">
                           <div className="text-2xl font-bold text-blue-600">#{appointment.queuePosition}</div>
                           <div className="text-xs text-blue-800 mb-2">Queue Position</div>
-                          <div className="text-sm font-medium text-green-600">{appointment.estimatedWaitTime}</div>
+                          <div className="text-sm font-medium text-green-600">
+  {appointment.estimatedWaitTime || `${appointment.estimatedWait || 0} min`}
+</div>
                           <div className="text-xs text-gray-500">wait time</div>
                         </div>
                       </div>

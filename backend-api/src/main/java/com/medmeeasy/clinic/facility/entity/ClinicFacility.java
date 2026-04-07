@@ -34,16 +34,19 @@ public class ClinicFacility {
     @Column(name = "city")
     private String city;
 
+    @Column(name = "state")
+    private String state; // 🔥 ADD THIS IF NOT PRESENT
+
     @Column(name = "registration_number")
     private String registrationNumber;
 
     @Builder.Default
     @Column(name = "is_active", nullable = false)
-    private Boolean active = false;   // Getter: getActive()
+    private Boolean active = false;
 
     @Builder.Default
     @Column(name = "is_verified", nullable = false)
-    private Boolean verified = false; // Getter: getVerified()
+    private Boolean verified = false;
 
     @Column(name = "facility_id", nullable = false)
     private UUID facilityUuid;
@@ -53,4 +56,11 @@ public class ClinicFacility {
 
     @Column(name = "rejection_reason")
     private String rejectionReason;
+
+    // 🔥 ADD THESE FOR MAP
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
 }

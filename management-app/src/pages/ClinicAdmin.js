@@ -27,15 +27,6 @@ import ClinicDashboard from "../clinic/dashboard/pages/ClinicDashboard";
 
 
 
-
-
-
-
-
-
-
-
-
 const ClinicAdmin = ({ user }) => {
   const { moduleId } = useParams();
   const [activeModule, setActiveModule] = useState('dashboard');

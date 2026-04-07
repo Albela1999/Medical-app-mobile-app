@@ -1,6 +1,5 @@
 package com.medmeeasy.clinic.doctor.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.medmeeasy.clinic.doctor.dto.ClinicDoctorRequest;
 import com.medmeeasy.clinic.doctor.dto.ClinicDoctorResponse;
 import com.medmeeasy.clinic.doctor.service.ClinicDoctorService;
@@ -14,47 +13,53 @@ import java.util.UUID;
 
 @Slf4j
 @RestController
-@RequestMapping("/api/clinic/doctors")
+@RequestMapping("/api/doctors")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:3000")
 public class ClinicDoctorController {
 
     private final ClinicDoctorService service;
-    private final ObjectMapper objectMapper;
 
-    @GetMapping("/all")
+    // ✅ GET ALL DOCTORS (MAIN API)
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public List<ClinicDoctorResponse> all() {
+        log.info("📥 Fetching all doctors");
         return service.listAll();
     }
 
-    @GetMapping("/{id}")
+    // ✅ OPTIONAL (for old frontend using /all)
+    @GetMapping(value = "/all", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<ClinicDoctorResponse> allLegacy() {
+        log.info("📥 Fetching all doctors (legacy /all)");
+        return service.listAll();
+    }
+
+    // ✅ GET BY ID
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ClinicDoctorResponse get(@PathVariable UUID id) {
+        log.info("📥 Fetch doctor {}", id);
         return service.get(id);
     }
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    // ✅ CREATE
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ClinicDoctorResponse create(@RequestBody ClinicDoctorRequest req) {
-        log.info("📌 CREATE Doctor Payload → {}", safeJson(req));
+        log.info("📌 CREATE Doctor → {}", req);
         return service.create(req);
     }
 
-    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    // ✅ UPDATE
+    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ClinicDoctorResponse update(@PathVariable UUID id,
                                        @RequestBody ClinicDoctorRequest req) {
-        log.info("✏ UPDATE Doctor {} Payload → {}", id, safeJson(req));
+        log.info("✏ UPDATE Doctor {} → {}", id, req);
         return service.update(id, req);
     }
 
+    // ✅ DELETE
     @DeleteMapping("/{id}")
     public void delete(@PathVariable UUID id) {
         log.info("🗑 DELETE Doctor {}", id);
         service.delete(id);
-    }
-
-    private String safeJson(Object obj) {
-        try {
-            return objectMapper.writeValueAsString(obj);
-        } catch (Exception e) {
-            return "<json-error>";
-        }
     }
 }

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+  import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, Users, Activity, TrendingUp, Heart, MapPin, Star, ChevronRight, X, Search, Filter } from 'lucide-react';
+
 
 const Dashboard = () => {
   const [selectedTab, setSelectedTab] = useState('doctors'); // 'doctors' or 'hospitals'
@@ -8,6 +10,12 @@ const Dashboard = () => {
   const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [showSlotSelection, setShowSlotSelection] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
+
+  
+    const [appointments, setAppointments] = useState([]);
+const [doctors, setDoctors] = useState([]);
+const [loading, setLoading] = useState(false);
+
   
   // Filters for Find Doctors functionality
   const [filters, setFilters] = useState({
@@ -17,192 +25,80 @@ const Dashboard = () => {
     searchTerm: ''
   });
 
-  // Mock data for previously visited doctors
-  const visitedDoctors = [
-    {
-      id: 1,
-      name: 'Dr. Sarah Johnson',
-      specialty: 'Cardiology',
-      hospital: 'City General Hospital',
-      lastVisit: '15 Sep 2025',
-      rating: 4.8,
-      nextAvailable: 'Tomorrow 2:00 PM',
-      image: '/api/placeholder/60/60',
-      totalVisits: 3
-    },
-    {
-      id: 2,
-      name: 'Dr. Rajesh Kumar',
-      specialty: 'General Medicine',
-      hospital: 'Apollo Health Center',
-      lastVisit: '28 Aug 2025',
-      rating: 4.6,
-      nextAvailable: 'Today 4:30 PM',
-      image: '/api/placeholder/60/60',
-      totalVisits: 5
-    },
-    {
-      id: 3,
-      name: 'Dr. Priya Sharma',
-      specialty: 'Dermatology',
-      hospital: 'Max Super Specialty',
-      lastVisit: '10 Aug 2025',
-      rating: 4.9,
-      nextAvailable: 'Oct 7, 10:00 AM',
-      image: '/api/placeholder/60/60',
-      totalVisits: 2
-    }
-  ];
 
-  // Mock data for previously visited hospitals
-  const visitedHospitals = [
-    {
-      id: 1,
-      name: 'City General Hospital',
-      location: 'Mumbai, Maharashtra',
-      lastVisit: '15 Sep 2025',
-      rating: 4.5,
-      totalVisits: 8,
-      availableDoctors: 12,
-      image: '/api/placeholder/80/60'
-    },
-    {
-      id: 2,
-      name: 'Apollo Health Center',
-      location: 'Delhi, Delhi',
-      lastVisit: '28 Aug 2025',
-      rating: 4.7,
-      totalVisits: 5,
-      availableDoctors: 8,
-      image: '/api/placeholder/80/60'
-    },
-    {
-      id: 3,
-      name: 'Max Super Specialty',
-      location: 'Bangalore, Karnataka',
-      lastVisit: '10 Aug 2025',
-      rating: 4.6,
-      totalVisits: 3,
-      availableDoctors: 15,
-      image: '/api/placeholder/80/60'
-    }
-  ];
 
-  // Mock data for network doctors with availability
-  const networkDoctors = [
-    {
-      id: 1,
-      name: 'Dr. Sarah Johnson',
-      specialty: 'Cardiology',
-      hospital: 'City General Hospital',
-      location: 'Mumbai, Maharashtra',
-      doctorType: 'Allopathic',
-      rating: 4.8,
-      experience: '12 years',
-      availableSlots: 8,
-      image: '/api/placeholder/60/60',
-      slots: ['9:00 AM', '10:30 AM', '2:00 PM', '3:30 PM', '4:00 PM'],
-      fees: 500
-    },
-    {
-      id: 2,
-      name: 'Dr. Rajesh Kumar',
-      specialty: 'General Medicine',
-      hospital: 'Apollo Health Center',
-      location: 'Delhi, Delhi',
-      doctorType: 'Allopathic',
-      rating: 4.6,
-      experience: '15 years',
-      availableSlots: 5,
-      image: '/api/placeholder/60/60',
-      slots: ['8:00 AM', '9:30 AM', '1:30 PM', '4:30 PM', '5:00 PM'],
-      fees: 400
-    },
-    {
-      id: 3,
-      name: 'Dr. Priya Sharma',
-      specialty: 'Dermatology',
-      hospital: 'Max Super Specialty',
-      location: 'Bangalore, Karnataka',
-      doctorType: 'Homeopathic',
-      rating: 4.9,
-      experience: '10 years',
-      availableSlots: 6,
-      image: '/api/placeholder/60/60',
-      slots: ['10:00 AM', '11:30 AM', '2:30 PM', '3:00 PM', '4:00 PM', '5:30 PM'],
-      fees: 300
-    },
-    {
-      id: 4,
-      name: 'Dr. Amit Patel',
-      specialty: 'Orthopedics',
-      hospital: 'Fortis Hospital',
-      location: 'Chennai, Tamil Nadu',
-      doctorType: 'Allopathic',
-      rating: 4.7,
-      experience: '18 years',
-      availableSlots: 4,
-      image: '/api/placeholder/60/60',
-      slots: ['9:00 AM', '11:00 AM', '3:00 PM', '4:30 PM'],
-      fees: 600
-    },
-    {
-      id: 5,
-      name: 'Dr. Sunita Reddy',
-      specialty: 'Pediatrics',
-      hospital: 'City General Hospital',
-      location: 'Mumbai, Maharashtra',
-      doctorType: 'Ayurvedic',
-      rating: 4.5,
-      experience: '8 years',
-      availableSlots: 7,
-      image: '/api/placeholder/60/60',
-      slots: ['8:30 AM', '10:00 AM', '11:30 AM', '2:00 PM', '3:30 PM', '4:00 PM', '5:00 PM'],
-      fees: 350
-    }
-  ];
+useEffect(() => {
+  fetchAppointments();
+  fetchDoctors();
+}, []);
+
+const fetchAppointments = async () => {
+  try {
+    setLoading(true);
+
+    const patientId = localStorage.getItem("patientId");
+
+    const res = await fetch(
+      `http://localhost:8080/api/clinic/appointments/patient/${patientId}`
+    );
+
+    const data = await res.json();
+
+    const formatted = data.map(a => ({
+      id: a.appointmentId,
+      doctorName: a.doctorName,
+      specialty: a.department,
+      hospital: a.clinicId,
+      date: a.appointmentDate,
+      time: a.appointmentTime,
+      status: a.appointmentStatus?.toLowerCase()
+    }));
+
+    setAppointments(formatted);
+
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+const fetchDoctors = async () => {
+  try {
+    const res = await fetch("http://localhost:8080/api/clinic/doctors");
+    const data = await res.json();
+
+    const formatted = data.map(d => ({
+      id: d.doctorUuid,
+      name: d.firstName + " " + d.lastName,
+      specialty: d.specialty,
+      hospital: d.department,
+      rating: d.rating,
+      experience: d.experienceYears + " years",
+      availableSlots: d.availableSlots,
+      fees: d.consultationFee
+    }));
+
+    setDoctors(formatted);
+
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+
+
+
 
   // Filter options
   const specialties = ['All Specialties', 'Cardiology', 'General Medicine', 'Dermatology', 'Orthopedics', 'Pediatrics'];
   const doctorTypes = ['All Types', 'Allopathic', 'Ayurvedic', 'Homeopathic'];
   const locations = ['All Locations', 'Mumbai, Maharashtra', 'Delhi, Delhi', 'Bangalore, Karnataka', 'Chennai, Tamil Nadu'];
 
-  // Mock data for upcoming appointments (using state)
-  const [upcomingAppointments, setUpcomingAppointments] = useState([
-    {
-      id: 1,
-      doctorName: 'Dr. Sarah Johnson',
-      specialty: 'Cardiology',
-      hospital: 'City General Hospital',
-      date: 'Tomorrow',
-      time: '2:00 PM',
-      type: 'Follow-up',
-      status: 'confirmed'
-    },
-    {
-      id: 2,
-      doctorName: 'Dr. Rajesh Kumar',
-      specialty: 'General Medicine',
-      hospital: 'Apollo Health Center',
-      date: 'Today',
-      time: '4:30 PM',
-      type: 'Consultation',
-      status: 'confirmed'
-    },
-    {
-      id: 3,
-      doctorName: 'Dr. Amit Patel',
-      specialty: 'Orthopedics',
-      hospital: 'Fortis Hospital',
-      date: 'Oct 8, 2025',
-      time: '11:00 AM',
-      type: 'Check-up',
-      status: 'pending'
-    }
-  ]);
+ 
 
   // Filter doctors based on search criteria
-  const filteredDoctors = networkDoctors.filter(doctor => {
+  const filteredDoctors = doctors.filter(doctor => {
     return (
       (filters.specialty === '' || filters.specialty === 'All Specialties' || doctor.specialty === filters.specialty) &&
       (filters.doctorType === '' || filters.doctorType === 'All Types' || doctor.doctorType === filters.doctorType) &&
@@ -223,33 +119,52 @@ const Dashboard = () => {
     setShowSlotSelection(true);
   };
 
-  const handleSlotSelect = (slot) => {
-    // Create new appointment
-    const newAppointment = {
-      id: upcomingAppointments.length + 1,
-      doctorName: selectedDoctor.name,
-      specialty: selectedDoctor.specialty,
-      hospital: selectedDoctor.hospital,
-      date: 'Today',
-      time: slot,
-      type: 'Consultation',
-      status: 'confirmed'
-    };
+ const handleSlotSelect = async (slot) => {
+  try {
+    const patientId = localStorage.getItem("patientId");
 
-    // Update appointments list
-    setUpcomingAppointments([newAppointment, ...upcomingAppointments]);
-    
-    // Show confirmation
+    const res = await fetch("http://localhost:8080/api/clinic/appointments", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        doctorId: selectedDoctor.id,
+        patientId: patientId,
+        appointmentDate: new Date().toISOString().split("T")[0],
+        appointmentTime: slot,
+        appointmentStatus: "CONFIRMED",
+        department: selectedDoctor.specialty,
+        clinicId: selectedDoctor.hospital,
+        paymentMode: "CASH",
+        fees: selectedDoctor.fees
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error("Booking failed");
+    }
+
+    // ✅ Refresh real data
+    await fetchAppointments();
+
+    // ✅ UI feedback
     setBookingConfirmed(true);
     setShowSlotSelection(false);
-    
-    // Reset after showing confirmation
+
     setTimeout(() => {
       setBookingConfirmed(false);
       setShowBookingModal(false);
       setSelectedDoctor(null);
     }, 2000);
-  };
+
+  } catch (err) {
+    console.error("Booking error:", err);
+    alert("Booking failed");
+  }
+};
+   
+  
 
   const closeBookingModal = () => {
     setShowBookingModal(false);
@@ -264,6 +179,9 @@ const Dashboard = () => {
       [filterType]: value
     }));
   };
+
+  const visitedDoctors = [];
+const visitedHospitals = [];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -462,7 +380,7 @@ const Dashboard = () => {
               </div>
               <div className="p-6">
                 <div className="space-y-4">
-                  {upcomingAppointments.map((appointment) => (
+                  {appointments.map((appointment) => (
                     <div key={appointment.id} className="border-l-4 border-teal-500 pl-4 py-3">
                       <div className="flex items-start justify-between">
                         <div>

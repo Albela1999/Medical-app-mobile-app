@@ -1,21 +1,26 @@
 package com.medmeeasy.clinic.facility.service;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.stereotype.Service;
 
-@Service("facilityEmailService")   // 👈 FIX: Unique bean name
-@RequiredArgsConstructor
+@Service("facilityEmailService")
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    @Autowired(required = false)
+    private JavaMailSender mailSender;
 
     // ===============================================================
     //     SEND APPROVAL EMAIL
     // ===============================================================
     public void sendApprovalEmail(String to, String facilityName) {
+
+        if (mailSender == null) {
+            System.out.println("Mail not configured. Skipping approval email.");
+            return;
+        }
 
         String subject = "Facility Registration Approved";
         String text = """
@@ -36,6 +41,11 @@ public class EmailService {
     //     SEND REJECTION EMAIL
     // ===============================================================
     public void sendRejectionEmail(String to, String facilityName, String reason) {
+
+        if (mailSender == null) {
+            System.out.println("Mail not configured. Skipping rejection email.");
+            return;
+        }
 
         String subject = "Facility Registration Rejected";
         String text = """
@@ -58,6 +68,11 @@ public class EmailService {
     //     CORE EMAIL SENDER
     // ===============================================================
     private void sendSimpleEmail(String to, String subject, String text) {
+
+        if (mailSender == null) {
+            return;
+        }
+
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
             msg.setTo(to);
@@ -67,7 +82,6 @@ public class EmailService {
             mailSender.send(msg);
 
         } catch (MailException e) {
-            // do not throw — app should continue even if email fails
             System.err.println("Email sending failed: " + e.getMessage());
         }
     }

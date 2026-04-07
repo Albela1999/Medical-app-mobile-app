@@ -22,13 +22,13 @@ public class ClinicAppointment {
     private UUID appointmentId;
 
     @Column(name = "clinic_id")
-    private String clinicId;            // string now
+    private String clinicId;
 
     @Column(name = "patient_id", nullable = false)
-    private String patientId;           // string
+    private UUID patientId;
 
     @Column(name = "doctor_id", nullable = false)
-    private String doctorId;            // string
+    private UUID doctorId;
 
     @Column(name = "appointment_date", nullable = false)
     private LocalDate appointmentDate;
@@ -49,7 +49,6 @@ public class ClinicAppointment {
     private Double fees;
 
     private Timestamp createdAt;
-
     private Timestamp updatedAt;
 
     @PrePersist

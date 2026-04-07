@@ -12,14 +12,13 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
                 "com.medmeeasy.clinicmanagement",
                 "com.medmeeasy.patientportal",
                 "com.medmeeasy.diagnostic",
-                "com.medmeeasy.referral" // ✅ ADD THIS
-               
+                "com.medmeeasy.referral"
         }
 )
 @EnableJpaRepositories(
         basePackages = {
-                "com.medmeeasy.clinic",
-                "com.medmeeasy.clinic.lab.repository",
+                "com.medmeeasy.clinic",   // covers ALL clinic repos
+
                 "com.medmeeasy.clinicmanagement.repository",
                 "com.medmeeasy.patientportal.repository",
 
@@ -33,8 +32,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
                 "com.medmeeasy.diagnostic.billing.repository",
                 "com.medmeeasy.diagnostic.dashboard.repository",
 
-                "com.medmeeasy.referral.repository", // ✅ ADD THIS
-                "com.medmeeasy.clinic.billing.repository"
+                "com.medmeeasy.referral.repository"
         }
 )
 @EntityScan(
@@ -53,7 +51,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
                 "com.medmeeasy.diagnostic.patient.entity",
                 "com.medmeeasy.diagnostic.billing.entity",
 
-                "com.medmeeasy.referral.entity", // ✅ ADD THIS
+                "com.medmeeasy.referral.entity",
                 "com.medmeeasy.clinic.billing.entity"
         }
 )

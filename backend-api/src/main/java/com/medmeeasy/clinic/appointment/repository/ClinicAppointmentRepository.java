@@ -6,16 +6,20 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
 public interface ClinicAppointmentRepository
         extends JpaRepository<ClinicAppointment, UUID> {
 
-    // 🔹 Existing (keep this)
+    // ✅ BY CLINIC
     List<ClinicAppointment> findByClinicId(String clinicId);
 
-    // 🔹 COUNT today's appointments (Dashboard card)
+    // ✅ 🔥 ADD THIS (IMPORTANT)
+    List<ClinicAppointment> findByPatientId(UUID patientId);
+
+    // ✅ COUNT TODAY
     @Query("""
         SELECT COUNT(a)
         FROM ClinicAppointment a
@@ -23,7 +27,7 @@ public interface ClinicAppointmentRepository
     """)
     Long countTodayAppointments(@Param("today") LocalDate today);
 
-    // 🔹 LIST today's appointments (Dashboard table)
+    // ✅ LIST TODAY
     @Query("""
         SELECT a
         FROM ClinicAppointment a
@@ -31,4 +35,23 @@ public interface ClinicAppointmentRepository
         ORDER BY a.appointmentTime
     """)
     List<ClinicAppointment> findTodayAppointments(@Param("today") LocalDate today);
+
+    // ✅ BY DOCTOR + DATE
+    List<ClinicAppointment> findByDoctorIdAndAppointmentDate(
+            UUID doctorId,
+            LocalDate appointmentDate
+    );
+
+    // 🔥 ADD THIS METHOD
+List<ClinicAppointment> findByDoctorIdAndAppointmentDateOrderByAppointmentTime(
+        UUID doctorId,
+        LocalDate appointmentDate
+);
+
+    // ✅ SLOT CHECK
+    boolean existsByDoctorIdAndAppointmentDateAndAppointmentTime(
+            UUID doctorId,
+            LocalDate appointmentDate,
+            LocalTime appointmentTime
+    );
 }

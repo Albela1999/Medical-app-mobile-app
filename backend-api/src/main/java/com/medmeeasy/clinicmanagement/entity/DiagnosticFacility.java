@@ -40,6 +40,14 @@ public class DiagnosticFacility {
     private String phone;
 
     // ───────────────────────────────────────────
+// REJECTION
+// ───────────────────────────────────────────
+
+@Column(name = "rejection_reason")
+private String rejectionReason;
+
+
+    // ───────────────────────────────────────────
     // ADDRESS
     // ───────────────────────────────────────────
 

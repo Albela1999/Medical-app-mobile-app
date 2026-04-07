@@ -144,7 +144,7 @@ const NearbyFacilitiesMap = ({ onFacilitySelect }) => {
   const fetchNearbyFacilities = async () => {
     try {
       const response = await fetch(
-        `http://localhost:8081/api/v1/facilities/nearby?` +
+        `http://localhost:8080/api/v1/facilities/nearby?` +
         `latitude=${userLocation.lat}&longitude=${userLocation.lng}&radiusMeters=${radius}`
       );
       

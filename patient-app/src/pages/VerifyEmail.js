@@ -4,7 +4,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
-import { emailVerificationAPI } from '../utils/api';
+import { emailVerificationAPI } from "../services/api";
 
 const VerifyEmail = () => {
   const [searchParams] = useSearchParams();

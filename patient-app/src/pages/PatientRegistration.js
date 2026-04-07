@@ -170,55 +170,78 @@ const PatientRegistration = () => {
         return Object.keys(errors).length === 0;
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setAlert({ show: false, type: '', message: '' });
-        
-        if (!validateForm()) {
-            setAlert({
-                show: true,
-                type: 'error',
-                message: 'Please fix all errors before submitting'
-            });
-            return;
-        }
-        
-        setLoading(true);
+   const handleSubmit = async (e) => {
+    e.preventDefault();
+    setAlert({ show: false, type: '', message: '' });
 
-        const registrationData = {
-            ...formData,
-            consentTimestamp: new Date().toISOString(),
-            gdprCompliant: true,
-            dpdpCompliant: true,
-            consentForDataProcessing: formData.consentDataSharing,
-            dataSharingConsent: formData.consentDataSharing
-        };
-        delete registrationData.confirmPassword;
+    if (!validateForm()) {
+        setAlert({
+            show: true,
+            type: 'error',
+            message: 'Please fix all errors before submitting'
+        });
+        return;
+    }
 
-        try {
-            const response = await axios.post(
-                'http://localhost:8081/api/patients/register',
-                registrationData
-            );
+    setLoading(true);
 
-            if (response.data.success) {
-                setAlert({
-                    show: true,
-                    type: 'success',
-                    message: 'Registration successful! Redirecting to book appointment...'
-                });
-                setTimeout(() => navigate('/book'), 2000);
-            }
-        } catch (error) {
-            setAlert({
-                show: true,
-                type: 'error',
-                message: error.response?.data?.message || 'Registration failed. Please try again.'
-            });
-        } finally {
-            setLoading(false);
-        }
+    const registrationData = {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        dateOfBirth: formData.dateOfBirth,
+        gender: formData.gender,
+        bloodGroup: formData.bloodGroup,
+        addressLine1: formData.addressLine1,
+        addressLine2: formData.addressLine2,
+        city: formData.city,
+        state: formData.state,
+        pincode: formData.pincode,
+        abhaId: formData.abhaId,
+
+        // 🔥 IMPORTANT
+        consentForDataProcessing: formData.consentDataSharing,
+        dataSharingConsent: formData.consentDataSharing,
+        consentTermsAccepted: formData.consentTermsAccepted,
+        consentAbdmLinking: formData.consentAbdmLinking,
+        marketingConsent: formData.marketingConsent,
+
+        consentTimestamp: new Date().toISOString(),
+        gdprCompliant: true,
+        dpdpCompliant: true
     };
+
+    try {
+        const response = await axios.post(
+            "http://localhost:8080/patients/register", // ✅ FIXED URL
+            registrationData
+        );
+
+        setAlert({
+            show: true,
+            type: 'success',
+            message: 'Registration successful!'
+        });
+
+        console.log("SUCCESS:", response.data);
+
+        setTimeout(() => navigate('/book'), 2000);
+
+    } catch (error) {
+        console.error(error);
+
+        setAlert({
+            show: true,
+            type: 'error',
+            message:
+                error.response?.data?.message ||
+                "Backend not running or wrong URL"
+        });
+    } finally {
+        setLoading(false);
+    }
+};
 
     const passwordStrength = formData.password ? getPasswordStrength(formData.password) : null;
 

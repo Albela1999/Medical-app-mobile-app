@@ -1,10 +1,10 @@
-// ClinicDoctorRequest.java
 package com.medmeeasy.clinic.doctor.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
-import java.util.Map;
+
 import java.util.List;
+import java.util.Map;
 
 @Data
 public class ClinicDoctorRequest {
@@ -33,6 +33,7 @@ public class ClinicDoctorRequest {
     private Double rating;
     private String experience;
 
+    // ✅ IMPORTANT
     @JsonProperty("weekly_schedule")
     private Map<String, List<String>> weeklySchedule;
 }

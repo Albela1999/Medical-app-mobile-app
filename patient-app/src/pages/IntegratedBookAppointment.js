@@ -37,92 +37,92 @@ const IntegratedBookAppointment = () => {
   });
 
   // Network doctors with comprehensive data for filtering
-  const networkDoctors = [
-    {
-      id: 1,
-      name: 'Dr. Rajesh Kumar',
-      specialty: 'Cardiology',
-      doctorType: 'Consultant',
-      experience: '15 years',
-      rating: 4.8,
-      hospital: 'City General Hospital',
-      location: 'Mumbai, Maharashtra',
-      availableSlots: 8,
-      fees: 500,
-      image: '/api/placeholder/150/150',
-      slots: ['9:00 AM', '10:00 AM', '11:00 AM', '2:00 PM', '3:00 PM', '4:00 PM']
-    },
-    {
-      id: 2,
-      name: 'Dr. Priya Sharma',
-      specialty: 'Pediatrics',
-      doctorType: 'Consultant',
-      experience: '12 years',
-      rating: 4.9,
-      hospital: 'City General Hospital',
-      location: 'Mumbai, Maharashtra',
-      availableSlots: 5,
-      fees: 400,
-      image: '/api/placeholder/150/150',
-      slots: ['9:30 AM', '10:30 AM', '11:30 AM', '2:30 PM', '3:30 PM']
-    },
-    {
-      id: 3,
-      name: 'Dr. Amit Patel',
-      specialty: 'General Medicine',
-      doctorType: 'General Practitioner',
-      experience: '10 years',
-      rating: 4.6,
-      hospital: 'Apollo Health Center',
-      location: 'Delhi, Delhi',
-      availableSlots: 12,
-      fees: 350,
-      image: '/api/placeholder/150/150',
-      slots: ['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '2:00 PM', '2:30 PM', '3:00 PM']
-    },
-    {
-      id: 4,
-      name: 'Dr. Sunita Reddy',
-      specialty: 'Dermatology',
-      doctorType: 'Specialist',
-      experience: '8 years',
-      rating: 4.7,
-      hospital: 'Max Super Specialty Clinic',
-      location: 'Bangalore, Karnataka',
-      availableSlots: 6,
-      fees: 300,
-      image: '/api/placeholder/150/150',
-      slots: ['10:00 AM', '11:00 AM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM']
-    },
-    {
-      id: 5,
-      name: 'Dr. Vikram Singh',
-      specialty: 'Orthopedics',
-      doctorType: 'Consultant',
-      experience: '18 years',
-      rating: 4.9,
-      hospital: 'City General Hospital',
-      location: 'Mumbai, Maharashtra',
-      availableSlots: 4,
-      fees: 600,
-      image: '/api/placeholder/150/150',
-      slots: ['9:00 AM', '10:00 AM', '2:00 PM', '3:00 PM']
-    },
-    {
-      id: 6,
-      name: 'Dr. Neha Gupta',
-      specialty: 'Gynecology',
-      doctorType: 'Consultant',
-      experience: '14 years',
-      rating: 4.8,
-      hospital: 'Apollo Health Center',
-      location: 'Delhi, Delhi',
-      availableSlots: 7,
-      fees: 450,
-      image: '/api/placeholder/150/150',
-      slots: ['9:30 AM', '10:30 AM', '11:30 AM', '2:30 PM', '3:30 PM', '4:30 PM']
-    }
-  ];
+const [networkDoctors, setNetworkDoctors] = useState([]);
+
+useEffect(() => {
+  fetchDoctors();
+}, []);
+
+const fetchDoctors = async () => {
+  try {
+    const response = await fetch("http://localhost:8080/api/doctors");
+    const data = await response.json();
+
+    console.log("API DATA:", data);
+
+    const doctorsArray = Array.isArray(data) ? data : [];
+
+    const today = new Date().toISOString().split("T")[0]; // ✅ YYYY-MM-DD
+
+    const formatted = await Promise.all(
+      doctorsArray.map(async (doc) => {
+        const doctorId = doc.doctor_uuid;
+
+        let slots = [];
+
+        try {
+          const slotRes = await fetch(
+            `http://localhost:8080/api/clinic/appointments/available-slots?doctorId=${doctorId}&date=${today}`
+          );
+
+          // ✅ HANDLE 400 / ERROR RESPONSE
+          if (slotRes.ok) {
+            const result = await slotRes.json();
+            slots = Array.isArray(result) ? result : [];
+          } else {
+            console.error(
+              `Slot API failed for ${doctorId}:`,
+              await slotRes.text()
+            );
+            slots = [];
+          }
+
+          console.log(`Slots for ${doctorId}:`, slots);
+
+        } catch (err) {
+          console.error("Slot fetch error:", err);
+          slots = [];
+        }
+
+        return {
+          id: doctorId,
+
+          name: `${doc.first_name} ${doc.last_name}`,
+
+          specialty: doc.specialty || "General",
+
+          doctorType: "Consultant",
+
+          experience: doc.experience_years
+            ? `${doc.experience_years} years`
+            : "N/A",
+
+          rating: doc.rating || 4.5,
+
+          hospital: doc.department || "Hospital",
+
+          location: "India",
+
+          fees: doc.consultation_fee || 500,
+
+          image: "/api/placeholder/150/150",
+
+          // ✅ FINAL SAFE SLOT HANDLING
+          availableSlots: slots.length,
+          slots: slots,
+        };
+      })
+    );
+
+    console.log("FINAL DOCTORS WITH SLOTS:", formatted);
+
+    setNetworkDoctors(formatted);
+
+  } catch (error) {
+    console.error("Error fetching doctors:", error);
+    setNetworkDoctors([]);
+  }
+};
 
   const specialties = [
     'All Specialties', 'General Medicine', 'Cardiology', 'Dermatology', 'Neurology',
@@ -242,10 +242,32 @@ const IntegratedBookAppointment = () => {
     setCurrentView('slot-booking');
   };
 
-  const handleSlotSelect = (slot) => {
-    setSelectedSlot(slot);
-    setShowPaymentMethodSelection(true);
-  };
+  const handleSlotSelect = async (slot) => {
+  setSelectedSlot(slot);
+
+  try {
+    await fetch("http://localhost:8080/api/clinic/appointments/book", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+     body: JSON.stringify({
+  doctorId: selectedDoctor.id,
+  patientId: "3376f095-11cd-4f61-bfe0-5ed0113fb08c", // Ganesh",
+  appointmentDate: new Date().toISOString().split("T")[0], // ✅ ADD THIS LINE
+  appointmentTime: slot,
+}),
+    });
+
+    // 🔥 REFRESH DATA
+    await fetchDoctors();
+
+  } catch (error) {
+    console.error("Booking failed", error);
+  }
+
+  setShowPaymentMethodSelection(true);
+};
 
   const handlePaymentMethodSelect = (method) => {
     setSelectedPaymentMethod(method);
@@ -505,12 +527,13 @@ const IntegratedBookAppointment = () => {
                       <div className="text-right">
                         <p className="text-2xl font-bold text-gray-900">{doctor.availableSlots}</p>
                         <p className="text-sm text-gray-500 mb-4">slots available</p>
-                        <button
-                          onClick={() => handleDoctorSelect(doctor)}
-                          className="bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white px-6 py-2 rounded-lg transition-colors font-medium"
-                        >
-                          Book Now
-                        </button>
+                       <button
+  onClick={() => handleDoctorSelect(doctor)}
+  disabled={doctor.availableSlots === 0}
+  className="bg-gradient-to-r from-teal-500 to-blue-600 disabled:opacity-50 text-white px-6 py-2 rounded-lg"
+>
+  Book Now
+</button>
                       </div>
                     </div>
                   </div>
@@ -567,7 +590,7 @@ const IntegratedBookAppointment = () => {
           <div className="bg-white rounded-lg shadow-lg p-6">
             <h4 className="font-semibold text-gray-900 mb-4">Available Slots for Today:</h4>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
-              {selectedDoctor.slots.map((slot, index) => (
+             {(Array.isArray(selectedDoctor.slots) ? selectedDoctor.slots : []).map((slot, index) => (
                 <button
                   key={index}
                   onClick={() => handleSlotSelect(slot)}
