@@ -2,8 +2,9 @@ package com.medmeeasy.clinic.lab.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+
 import java.time.Instant;
-import java.util.UUID;   // <-- REQUIRED IMPORT
+import java.util.UUID;
 
 @Data
 @Entity
@@ -14,21 +15,47 @@ public class LabTest {
     @Column(name = "test_id")
     private String testId;
 
-    @Column(name = "patient_uuid", nullable = false)
-    private UUID patientUuid;        // <-- UUID field works now
+    // ✅ FIXED UUID TYPE
+    @Column(
+        name = "facility_id",
+        nullable = false
+    )
+    private UUID facilityId;
 
-    @Column(name = "test_type_id", nullable = false)
+    // ✅ PATIENT UUID
+    @Column(
+        name = "patient_uuid",
+        nullable = false
+    )
+    private UUID patientUuid;
+
+    // ✅ TEST TYPE
+    @Column(
+        name = "test_type_id",
+        nullable = false
+    )
     private Long testTypeId;
 
-    @Column(name = "charged_cost", nullable = false)
+    // ✅ COST
+    @Column(
+        name = "charged_cost",
+        nullable = false
+    )
     private Double chargedCost;
 
-    @Column(name = "status", nullable = false)
+    // ✅ STATUS
+    @Column(
+        name = "status",
+        nullable = false
+    )
     private String status;
 
+    // ✅ REPORT URL
     @Column(name = "report_url")
     private String reportUrl;
 
+    // ✅ CREATED DATE
     @Column(name = "created_at")
-    private Instant createdAt = Instant.now();
+    private Instant createdAt =
+            Instant.now();
 }

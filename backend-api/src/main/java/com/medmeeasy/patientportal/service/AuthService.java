@@ -1,106 +1,110 @@
-// import com.medmeeasy.patientportal.dto.JwtAuthenticationResponse;
-// import com.medmeeasy.patientportal.dto.LoginRequest;
-// import com.medmeeasy.patientportal.model.entity.Patient;
-// import com.medmeeasy.patientportal.model.entity.PatientCredential;
-// import com.medmeeasy.patientportal.repository.PatientCredentialRepository;
-// import com.medmeeasy.patientportal.repository.PatientRepository;
-// import com.medmeeasy.patientportal.security.JwtTokenProvider;
+package com.medmeeasy.patientportal.service;
 
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.security.authentication.AuthenticationManager;
-// import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-// import org.springframework.security.core.Authentication;
-// import org.springframework.security.core.context.SecurityContextHolder;
-// import org.springframework.security.crypto.password.PasswordEncoder;
-// import org.springframework.stereotype.Service;
-// import org.springframework.transaction.annotation.Transactional;
+import com.medmeeasy.patientportal.dto.JwtAuthenticationResponse;
+import com.medmeeasy.patientportal.dto.LoginRequest;
+import com.medmeeasy.patientportal.model.entity.Patient;
+import com.medmeeasy.patientportal.model.entity.PatientCredential;
+import com.medmeeasy.patientportal.repository.PatientCredentialRepository;
+import com.medmeeasy.patientportal.repository.PatientRepository;
+import com.medmeeasy.patientportal.security.JwtTokenProvider;
 
-// @Service
-// public class AuthService {
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-//     @Autowired
-//     private AuthenticationManager authenticationManager;
+@Service
+public class AuthService {
 
-//     @Autowired
-//     private JwtTokenProvider tokenProvider;
+    @Autowired
+    private JwtTokenProvider tokenProvider;
 
-//     @Autowired
-//     private PatientCredentialRepository credentialRepository;
+    @Autowired
+    private PatientCredentialRepository credentialRepository;
 
-//     @Autowired
-//     private PatientRepository patientRepository;
+    @Autowired
+    private PatientRepository patientRepository;
 
-//     @Autowired
-//     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
-//     // 🔥 LOGIN
-//     @Transactional
-//     public JwtAuthenticationResponse login(LoginRequest loginRequest) {
+    // ✅ LOGIN (FIXED — NO AuthenticationManager)
+    @Transactional
+    public JwtAuthenticationResponse login(LoginRequest loginRequest) {
 
-//         Authentication authentication = authenticationManager.authenticate(
-//                 new UsernamePasswordAuthenticationToken(
-//                         loginRequest.getEmail(),
-//                         loginRequest.getPassword()
-//                 )
-//         );
+        Patient patient = patientRepository
+                .findByEmail(loginRequest.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid email"));
 
-//         SecurityContextHolder.getContext().setAuthentication(authentication);
+        PatientCredential credential = credentialRepository
+                .findByUsername(loginRequest.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
 
-//         String accessToken = tokenProvider.generateToken(authentication);
-//         String refreshToken = tokenProvider.generateRefreshToken(loginRequest.getEmail());
+        // 🔐 Password check
+        if (!passwordEncoder.matches(loginRequest.getPassword(), credential.getPasswordHash())) {
+            throw new RuntimeException("Invalid password");
+        }
 
-//         Patient patient = patientRepository
-//                 .findByEmail(loginRequest.getEmail())
-//                 .orElseThrow(() -> new RuntimeException("Patient not found"));
+        String accessToken = tokenProvider.generateTokenFromUsername(patient.getEmail());
+        String refreshToken = tokenProvider.generateRefreshToken(patient.getEmail());
 
-//         return JwtAuthenticationResponse.builder()
-//                 .accessToken(accessToken)
-//                 .refreshToken(refreshToken)
-//                 .email(patient.getEmail())
-//                 .patientId(patient.getPatientId().toString()) // 🔥 IMPORTANT
-//                 .role("PATIENT")
-//                 .build();
-//     }
+        return JwtAuthenticationResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .email(patient.getEmail())
+                .patientId(patient.getPatientId().toString())
+                .role("PATIENT")
+                .build();
+    }
 
-//     // 🔥 REGISTER
-//     @Transactional
-//     public JwtAuthenticationResponse register(Patient patient, String password) {
+    // ✅ REGISTER
+    @Transactional
+    public JwtAuthenticationResponse register(Patient patient, String password) {
 
-//         if (credentialRepository.existsByEmail(patient.getEmail())) {
-//             throw new RuntimeException("Email already exists");
-//         }
+        if (credentialRepository.existsByUsername(patient.getEmail())) {
+            throw new RuntimeException("Email already exists");
+        }
 
-//         Patient saved = patientRepository.save(patient);
+        Patient saved = patientRepository.save(patient);
 
-//         PatientCredential credential = PatientCredential.builder()
-//                 .patient(saved)
-//                 .email(saved.getEmail())
-//                 .passwordHash(passwordEncoder.encode(password))
-//                 .isActive(true)
-//                 .build();
+        PatientCredential credential = PatientCredential.builder()
+                .patient(saved)
+                .username(saved.getEmail()) // use email as username
+                .passwordHash(passwordEncoder.encode(password))
+                .isActive(true)
+                .build();
 
-//         credentialRepository.save(credential);
+        credentialRepository.save(credential);
 
-//         return login(new LoginRequest(saved.getEmail(), password));
-//     }
+        return login(new LoginRequest(saved.getEmail(), password));
+    }
 
-//     // 🔥 REFRESH
-//     public JwtAuthenticationResponse refreshToken(String refreshToken) {
+    // ✅ REFRESH TOKEN
+    public JwtAuthenticationResponse refreshToken(String refreshToken) {
 
-//         String email = tokenProvider.getUsernameFromToken(refreshToken);
+        String email = tokenProvider.getUsernameFromToken(refreshToken);
 
-//         String newAccessToken = tokenProvider.generateTokenFromUsername(email);
+        String newAccessToken = tokenProvider.generateTokenFromUsername(email);
 
-//         Patient patient = patientRepository
-//                 .findByEmail(email)
-//                 .orElseThrow(() -> new RuntimeException("Patient not found"));
+        Patient patient = patientRepository
+                .findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Patient not found"));
 
-//         return JwtAuthenticationResponse.builder()
-//                 .accessToken(newAccessToken)
-//                 .refreshToken(refreshToken)
-//                 .email(patient.getEmail())
-//                 .patientId(patient.getPatientId().toString())
-//                 .role("PATIENT")
-//                 .build();
-//     }
-// }
+        return JwtAuthenticationResponse.builder()
+                .accessToken(newAccessToken)
+                .refreshToken(refreshToken)
+                .email(patient.getEmail())
+                .patientId(patient.getPatientId().toString())
+                .role("PATIENT")
+                .build();
+    }
+
+    // TEMP METHODS
+    public String getCurrentUserEmail() {
+        return "test@gmail.com";
+    }
+
+    public void changePassword(String email, String oldPassword, String newPassword) {
+        // implement later
+    }
+}

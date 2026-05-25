@@ -45,7 +45,7 @@ public class AppointmentController {
     public ResponseEntity<ApiResponse<Appointment>> bookAppointment(
             @Parameter(description = "Patient ID") @RequestParam UUID patientId,
             @Parameter(description = "Doctor ID") @RequestParam UUID doctorId,
-            @Parameter(description = "Facility ID") @RequestParam UUID facilityId,
+            @Parameter(description = "Facility ID") @RequestParam(required = false) UUID facilityId,
             @Parameter(description = "Appointment date") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate appointmentDate,
             @Parameter(description = "Appointment time") @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime appointmentTime,
             @Parameter(description = "Appointment type") @RequestParam AppointmentType appointmentType,

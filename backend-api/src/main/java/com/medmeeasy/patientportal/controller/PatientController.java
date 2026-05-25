@@ -3,6 +3,7 @@ package com.medmeeasy.patientportal.controller;
 import com.medmeeasy.patientportal.dto.ApiResponse;
 import com.medmeeasy.patientportal.model.entity.Patient;
 import com.medmeeasy.patientportal.model.enums.BloodGroup;
+import com.medmeeasy.patientportal.security.JwtTokenProvider;
 import com.medmeeasy.patientportal.service.PatientService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,6 +32,7 @@ import java.util.UUID;
 public class PatientController {
 
     private final PatientService patientService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     /**
      * Register a new patient
@@ -43,6 +45,21 @@ public class PatientController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Patient registered successfully", registeredPatient));
     }
+
+   @GetMapping("/me")
+public ResponseEntity<ApiResponse<Patient>> getMyProfile(
+        @RequestHeader("Authorization") String token) {
+
+    // 🔥 remove "Bearer "
+    token = token.replace("Bearer ", "");
+
+    // 🔥 extract email from JWT
+    String email = jwtTokenProvider.getUsernameFromToken(token);
+
+    Patient patient = patientService.getPatientByEmail(email);
+
+    return ResponseEntity.ok(ApiResponse.success(patient));
+}
 
     /**
      * Get patient by ID

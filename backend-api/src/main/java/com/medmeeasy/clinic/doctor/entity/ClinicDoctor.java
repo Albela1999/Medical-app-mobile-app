@@ -51,17 +51,33 @@ public class ClinicDoctor {
     @Column(columnDefinition = "text")
     private String experience;
 
+    // ✅ ADD THESE SIMPLE FIELDS
+    @Column(name = "facility_id")
+    private String facilityId;
+
+    @Column(name = "facility_name")
+    private String facilityName;
+
+    @Column(name = "city")
+    private String city;
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
     // 🔥 Weekly schedule (JSON)
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private Map<String, List<String>> weeklySchedule;
 
-    // 🔥 SLOT COUNT (IMPORTANT FOR YOUR FEATURE)
+    // 🔥 SLOT COUNT
     @Builder.Default
     @Column(name = "available_slots")
     private Integer availableSlots = 6;
 
-    // 🔥 STATUS (optional but useful)
+    // 🔥 STATUS
     @Builder.Default
     @Column(name = "is_active")
     private Boolean isActive = true;
@@ -75,7 +91,6 @@ public class ClinicDoctor {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
 
-    // 🔥 AUTO UPDATE TIMESTAMP
     @PreUpdate
     public void onUpdate() {
         this.updatedAt = LocalDateTime.now();

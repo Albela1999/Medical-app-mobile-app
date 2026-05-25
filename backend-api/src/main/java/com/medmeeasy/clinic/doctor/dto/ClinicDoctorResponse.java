@@ -23,8 +23,11 @@ public class ClinicDoctorResponse {
     private String lastName;
 
     private String department;
+
     private String title;
+
     private String specialty;
+
     private String qualification;
 
     @JsonProperty("experience_years")
@@ -37,13 +40,34 @@ public class ClinicDoctorResponse {
     private String contactNumber;
 
     private String email;
+
     private Double rating;
+
     private String experience;
 
-    // ✅ IMPORTANT (keep List<String>)
+    // ✅ AVAILABLE SLOTS
+    @JsonProperty("available_slots")
+    private Integer availableSlots;
+
+    // ✅ FACILITY INFO
+    @JsonProperty("facility_id")
+    private String facilityId;
+
+    @JsonProperty("facility_name")
+    private String facilityName;
+
+    private String city;
+
+    private Double latitude;
+
+    private Double longitude;
+
+    // ✅ WEEKLY SCHEDULE
     @JsonProperty("weekly_schedule")
-    private Map<String, List<String>> weeklySchedule;
+    private Map<String, List<String>>
+            weeklySchedule;
 
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
 }

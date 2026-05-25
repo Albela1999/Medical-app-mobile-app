@@ -2,6 +2,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import CryptoJS from 'crypto-js';
 
+import { supabase } from '../lib/supabase';
+
 const AuthContext = createContext(null);
 
 // Encryption/Decryption utilities for HIPAA compliance
@@ -233,122 +235,171 @@ const AuthProvider = ({ children }) => {
     }
   };
 
-  const login = async (credentials, rememberMe = false) => {
-    try {
-      setLoading(true);
-      
-      // In production, this would be an API call
-      const mockUsers = [
-        {
-          id: 'doc_001',
-          email: 'doctor@medmeeasy.com',
-          password: 'doctor123',
-          role: 'DOCTOR',
-          name: 'Dr. John Smith',
-          specialization: 'Cardiology',
-          licenseNumber: 'MD12345',
-          digitalSignature: 'encrypted_signature_data',
-          hipaaTrainingCompleted: true,
-          lastLogin: null
-        },
-        {
-          id: 'hosp_001',
-          email: 'admin@hospital.com',
-          password: 'hospital123',
-          role: 'HOSPITAL_ADMIN',
-          name: 'Sarah Johnson',
-          hospitalId: 'HOSP_001',
-          adminLevel: 'SENIOR',
-          complianceCertifications: ['HIPAA', 'DPDP', 'IT_ACT_2000'],
-          lastLogin: null
-        },
-        {
-          id: 'clinic_001',
-          email: 'admin@clinic.com',
-          password: 'clinic123',
-          role: 'CLINIC_ADMIN',
-          name: 'Michael Brown',
-          clinicId: 'CLINIC_001',
-          licenseNumber: 'CLINIC12345',
-          lastLogin: null
-        },
-        {
-          id: 'diag_001',
-          email: 'demo@diagnostics.com',
-          password: 'diagnostic123',
-          role: 'DIAGNOSTIC_CENTER',
-          name: 'Priya Sharma',
-          centerName: 'LifeScan Diagnostics',
-          nablAccreditation: 'NABL-2023-55721',
-          icmrRegistration: 'ICMR/LAB/2023/0789',
-          centerType: 'Full Service Laboratory & Imaging',
-          lastLogin: null
-        }
-      ];
+const login = async (credentials, rememberMe = false) => {
+  try {
 
-      const user = mockUsers.find(u => 
-        u.email === credentials.email && u.password === credentials.password
+    setLoading(true);
+
+    // Fetch facility from Supabase
+    const { data, error } = await supabase
+      .from('facilities')
+      .select('*')
+      .eq('email', credentials.email)
+      .eq('password', credentials.password)
+      .eq('is_active', true);
+
+    if (error) {
+      console.error(error);
+      throw error;
+    }
+
+    if (!data || data.length === 0) {
+      throw new Error('Invalid credentials');
+    }
+
+    // Get first matching facility
+    const facility = data[0];
+
+    // Create user object
+    const userData = {
+      id: facility.facility_id,
+
+      facility_id: facility.facility_id,
+
+      name: facility.facility_name,
+
+      email: facility.email,
+
+      role:
+        facility.facility_type?.toLowerCase() ===
+        'hospital'
+          ? 'HOSPITAL_ADMIN'
+          : facility.facility_type?.toLowerCase() ===
+            'diagnostic_center'
+          ? 'DIAGNOSTIC_CENTER'
+          : 'CLINIC_ADMIN',
+
+      facility_type: facility.facility_type,
+
+      registration_number:
+        facility.registration_number,
+
+      city: facility.city,
+
+      state: facility.state,
+
+      phone: facility.phone,
+
+      is_verified: facility.is_verified,
+
+      is_active: facility.is_active,
+    };
+
+    // Generate secure session
+    const sessionId =
+      SecurityManager.generateSecureToken();
+
+    const expiry =
+      Date.now() +
+      (
+        rememberMe
+          ? 7 * 24 * 60 * 60 * 1000
+          : 8 * 60 * 60 * 1000
       );
 
-      if (!user) {
-        throw new Error('Invalid credentials');
-      }
+    const tokenData = {
+      user: userData,
 
-      // Update last login
-      user.lastLogin = new Date().toISOString();
+      sessionId,
 
-      // Generate secure session
-      const sessionId = SecurityManager.generateSecureToken();
-      const expiry = Date.now() + (rememberMe ? 7 * 24 * 60 * 60 * 1000 : 8 * 60 * 60 * 1000); // 7 days or 8 hours
+      expiry,
 
-      const tokenData = {
-        user: {
-          ...user,
-          password: undefined // Remove password from token
-        },
-        sessionId,
-        expiry,
-        permissions: USER_ROLES[user.role]?.permissions || [],
-        complianceRequirements: USER_ROLES[user.role]?.complianceRequirements || []
-      };
+      permissions:
+        USER_ROLES[userData.role]
+          ?.permissions || [],
 
-      // Encrypt and store token
-      const encryptedToken = SecurityManager.encrypt(tokenData);
-      localStorage.setItem('authToken', encryptedToken);
-      sessionStorage.setItem('sessionId', sessionId);
+      complianceRequirements:
+        USER_ROLES[userData.role]
+          ?.complianceRequirements || [],
+    };
 
-      setUser(tokenData.user);
-      setIsAuthenticated(true);
-      setSessionExpiry(expiry);
+    // Encrypt token
+    const encryptedToken =
+      SecurityManager.encrypt(tokenData);
 
-      // Create audit log
-      const auditLog = SecurityManager.createAuditLog(
+    // Store session
+    localStorage.setItem(
+      'authToken',
+      encryptedToken
+    );
+
+    localStorage.setItem(
+      'facility_id',
+      facility.facility_id
+    );
+
+    sessionStorage.setItem(
+      'sessionId',
+      sessionId
+    );
+
+    // Update auth state
+    setUser(userData);
+
+    setIsAuthenticated(true);
+
+    setSessionExpiry(expiry);
+
+    // Audit log
+    const auditLog =
+      SecurityManager.createAuditLog(
         'LOGIN_SUCCESS',
-        user.id,
-        { 
-          role: user.role,
-          method: 'email_password',
+        facility.facility_id,
+        {
+          role: userData.role,
+          facility: facility.facility_name,
           rememberMe,
-          sessionDuration: rememberMe ? '7_days' : '8_hours'
         }
       );
-      setAuditLogs(prev => [...prev, auditLog]);
 
-      return { success: true, user: tokenData.user };
-    } catch (error) {
-      // Create failed login audit log
-      const auditLog = SecurityManager.createAuditLog(
+    setAuditLogs(prev => [
+      ...prev,
+      auditLog
+    ]);
+
+    return {
+      success: true,
+      user: userData,
+    };
+
+  } catch (error) {
+
+    const auditLog =
+      SecurityManager.createAuditLog(
         'LOGIN_FAILED',
         credentials.email,
-        { error: error.message, attemptedEmail: credentials.email }
+        {
+          error: error.message,
+        }
       );
-      setAuditLogs(prev => [...prev, auditLog]);
-      
-      throw error;
-    } finally {
-      setLoading(false);
-    }
-  };
+
+    setAuditLogs(prev => [
+      ...prev,
+      auditLog
+    ]);
+
+    console.error(
+      'Login failed:',
+      error
+    );
+
+    throw error;
+
+  } finally {
+
+    setLoading(false);
+  }
+};
 
   const register = async (registrationData) => {
     setLoading(true);

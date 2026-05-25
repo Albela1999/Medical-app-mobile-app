@@ -1,5 +1,6 @@
 package com.medmeeasy.patientportal.service;
 
+import com.medmeeasy.patientportal.dto.DoctorResponse;
 import com.medmeeasy.patientportal.exception.BusinessException;
 import com.medmeeasy.patientportal.exception.DuplicateResourceException;
 import com.medmeeasy.patientportal.exception.ResourceNotFoundException;
@@ -139,6 +140,33 @@ public class DoctorService {
     public Page<Doctor> getAllActiveDoctors(Pageable pageable) {
         return doctorRepository.findByIsActive(true, pageable);
     }
+
+ @Transactional(readOnly = true)
+public List<DoctorResponse> getAllDoctorsForApp() {
+
+    List<Doctor> doctors = doctorRepository.findAll();
+
+    System.out.println("DOCTORS FOUND: " + doctors.size());
+
+    return doctors.stream()
+            // 🔥 FILTER doctors without facility (important)
+            .filter(doc -> doc.getFacility() != null)
+            .map(doc -> DoctorResponse.builder()
+                    .doctorId(doc.getDoctorId())
+                    .firstName(doc.getFirstName())
+                    .lastName(doc.getLastName())
+                    .specialization(doc.getSpecialization())
+                    .experienceYears(doc.getExperienceYears())
+                    .consultationFee(doc.getConsultationFee())
+                    .rating(doc.getAverageRating())
+
+                    // ✅ SAFE facility mapping
+                    .facilityId(doc.getFacility().getFacilityId())
+
+                    .build()
+            )
+            .toList();
+}
 
     /**
      * Search doctors by specialization

@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface ClinicAppointmentService {
 
-    // 🔹 CREATE (booking)
+    // 🔹 CREATE
     ClinicAppointmentResponse createAppointment(ClinicAppointmentRequest request);
 
     // 🔹 UPDATE
@@ -18,8 +18,8 @@ public interface ClinicAppointmentService {
     // 🔹 GET SINGLE
     ClinicAppointmentResponse getAppointment(UUID id);
 
-    // 🔹 GET BY CLINIC
-    List<ClinicAppointmentResponse> getAppointmentsByClinic(String clinicId);
+    // 🔹 GET BY CLINIC (🔥 FIXED TYPE)
+    List<ClinicAppointmentResponse> getAppointmentsByClinic(UUID clinicId);
 
     // 🔹 GET ALL
     List<ClinicAppointmentResponse> getAllAppointments();
@@ -33,6 +33,6 @@ public interface ClinicAppointmentService {
     // 🔥 CHECK SLOT AVAILABLE
     boolean isSlotAvailable(String doctorId, LocalDate date, String time);
 
-    // 🔥🔥 ADD THIS (VERY IMPORTANT)
+    // 🔥 GET BY PATIENT
     List<ClinicAppointmentResponse> getAppointmentsByPatient(UUID patientId);
 }

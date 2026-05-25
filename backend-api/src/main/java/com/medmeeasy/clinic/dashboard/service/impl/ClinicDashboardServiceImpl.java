@@ -7,6 +7,8 @@ import com.medmeeasy.clinic.dashboard.service.ClinicDashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class ClinicDashboardServiceImpl implements ClinicDashboardService {
@@ -15,15 +17,17 @@ public class ClinicDashboardServiceImpl implements ClinicDashboardService {
     private final ClinicAppointmentRepository appointmentRepo;
 
     @Override
-    public ClinicDashboardResponse getDashboard(String clinicId) {
+public ClinicDashboardResponse getDashboard(String clinicId) {
 
-        return ClinicDashboardResponse.builder()
-                .totalRevenue(dashboardRepo.totalRevenue())
-                .totalLabTests(dashboardRepo.totalLabTests())
-                .lowStockMedicines(dashboardRepo.lowStockMedicinesCount())
-                .todayAppointments(
-                        (long) appointmentRepo.findByClinicId(clinicId).size()
-                )
-                .build();
-    }
+    return ClinicDashboardResponse.builder()
+            .totalRevenue(dashboardRepo.totalRevenue())
+            .totalLabTests(dashboardRepo.totalLabTests())
+            .lowStockMedicines(dashboardRepo.lowStockMedicinesCount())
+
+            .todayAppointments(
+                    (long) appointmentRepo.findByClinicId(clinicId).size()
+            )
+
+            .build();
+}
 }

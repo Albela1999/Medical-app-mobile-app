@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE = "http://localhost:8080/api/clinic/doctors";
+const BASE = "http://localhost:8080/api/doctors";
 
 export const getAllDoctors = async () =>
   (await axios.get(`${BASE}/all`)).data;

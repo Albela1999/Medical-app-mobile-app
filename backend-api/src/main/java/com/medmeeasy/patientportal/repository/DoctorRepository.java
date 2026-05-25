@@ -1,5 +1,6 @@
 package com.medmeeasy.patientportal.repository;
 
+import com.medmeeasy.clinic.doctor.entity.ClinicDoctor;
 import com.medmeeasy.patientportal.model.entity.Doctor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -19,6 +20,7 @@ public interface DoctorRepository extends JpaRepository<Doctor, UUID> {
     // Find by specialization
     List<Doctor> findBySpecializationAndIsActiveTrueAndIsVerifiedTrue(String specialization);
 
+
     // Find by facility
     List<Doctor> findByFacility_FacilityIdAndIsActiveTrue(UUID facilityId);
 
@@ -27,6 +29,8 @@ public interface DoctorRepository extends JpaRepository<Doctor, UUID> {
 
     // Find by HPR ID (ABDM)
     Doctor findByHprId(String hprId);
+
+    List<ClinicDoctor> findByIsActiveTrue();
 
     // Search by name
     @Query("SELECT d FROM Doctor d WHERE " +

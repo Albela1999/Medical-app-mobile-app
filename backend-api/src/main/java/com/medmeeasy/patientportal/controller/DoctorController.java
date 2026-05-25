@@ -1,6 +1,7 @@
 package com.medmeeasy.patientportal.controller;
 
 import com.medmeeasy.patientportal.dto.ApiResponse;
+import com.medmeeasy.patientportal.dto.DoctorResponse;
 import com.medmeeasy.patientportal.model.entity.Doctor;
 import com.medmeeasy.patientportal.service.DoctorService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,7 +25,7 @@ import java.util.UUID;
  * REST Controller for Doctor management
  */
 @RestController
-@RequestMapping("/doctors")
+@RequestMapping("/api/doctors")
 @RequiredArgsConstructor
 @Slf4j
 @CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"})
@@ -45,10 +46,20 @@ public class DoctorController {
                 .body(ApiResponse.success("Doctor registered successfully", registeredDoctor));
     }
 
+
+     @GetMapping("/app")
+public ResponseEntity<ApiResponse<List<DoctorResponse>>> getDoctorsForApp() {
+
+    log.info("📱 Fetching doctors for mobile app");
+    List<DoctorResponse> doctors = doctorService.getAllDoctorsForApp();
+
+    return ResponseEntity.ok(ApiResponse.success(doctors));
+}
+
     /**
      * Get doctor by ID
      */
-    @GetMapping("/{doctorId}")
+    @GetMapping("/id/{doctorId}")
     @Operation(summary = "Get doctor by ID", description = "Retrieve doctor details by doctor ID")
     public ResponseEntity<ApiResponse<Doctor>> getDoctorById(
             @Parameter(description = "Doctor ID") @PathVariable UUID doctorId) {
@@ -57,6 +68,8 @@ public class DoctorController {
         return ResponseEntity.ok(ApiResponse.success(doctor));
     }
 
+
+   
     /**
      * Get doctor by email
      */

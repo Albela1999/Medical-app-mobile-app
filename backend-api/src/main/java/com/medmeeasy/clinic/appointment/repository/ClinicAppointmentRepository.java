@@ -16,8 +16,8 @@ public interface ClinicAppointmentRepository
     // ✅ BY CLINIC
     List<ClinicAppointment> findByClinicId(String clinicId);
 
-    // ✅ 🔥 ADD THIS (IMPORTANT)
-    List<ClinicAppointment> findByPatientId(UUID patientId);
+    // ✅ BY PATIENT
+    List<ClinicAppointment> findByPatientId(String patientId);
 
     // ✅ COUNT TODAY
     @Query("""
@@ -34,23 +34,25 @@ public interface ClinicAppointmentRepository
         WHERE a.appointmentDate = :today
         ORDER BY a.appointmentTime
     """)
-    List<ClinicAppointment> findTodayAppointments(@Param("today") LocalDate today);
+    List<ClinicAppointment> findTodayAppointments(
+            @Param("today") LocalDate today
+    );
 
-    // ✅ BY DOCTOR + DATE
+    // ✅ GET BY DOCTOR + DATE
     List<ClinicAppointment> findByDoctorIdAndAppointmentDate(
-            UUID doctorId,
+            String doctorId,
             LocalDate appointmentDate
     );
 
-    // 🔥 ADD THIS METHOD
-List<ClinicAppointment> findByDoctorIdAndAppointmentDateOrderByAppointmentTime(
-        UUID doctorId,
-        LocalDate appointmentDate
-);
+    // ✅ ORDERED
+    List<ClinicAppointment> findByDoctorIdAndAppointmentDateOrderByAppointmentTime(
+            String doctorId,
+            LocalDate appointmentDate
+    );
 
     // ✅ SLOT CHECK
     boolean existsByDoctorIdAndAppointmentDateAndAppointmentTime(
-            UUID doctorId,
+            String doctorId,
             LocalDate appointmentDate,
             LocalTime appointmentTime
     );

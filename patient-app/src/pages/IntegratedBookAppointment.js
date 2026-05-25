@@ -21,6 +21,9 @@ const IntegratedBookAppointment = () => {
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null); // 'hospital' or 'online'
   const [paymentCompleted, setPaymentCompleted] = useState(false);
   const [paymentDetails, setPaymentDetails] = useState(null);
+
+  const [userLocation, setUserLocation] = useState(null);
+const [radius, setRadius] = useState(5); // km
   
   // Filters for Find Doctors functionality
   const [filters, setFilters] = useState({
@@ -101,7 +104,12 @@ const fetchDoctors = async () => {
 
           hospital: doc.department || "Hospital",
 
-          location: "India",
+          location: doc.clinic?.city && doc.clinic?.state
+  ? `${doc.clinic.city}, ${doc.clinic.state}`
+  : "Unknown",
+
+latitude: doc.clinic?.latitude,
+longitude: doc.clinic?.longitude,
 
           fees: doc.consultation_fee || 500,
 
@@ -178,27 +186,58 @@ const fetchDoctors = async () => {
     }
   }, [location.state]);
 
-  // Filter doctors based on search criteria
-  const filteredDoctors = networkDoctors.filter(doctor => {
-    const matchesSearch = filters.searchTerm === '' || 
-      doctor.name.toLowerCase().includes(filters.searchTerm.toLowerCase()) ||
-      doctor.specialty.toLowerCase().includes(filters.searchTerm.toLowerCase()) ||
-      doctor.hospital.toLowerCase().includes(filters.searchTerm.toLowerCase());
-    
-    const matchesSpecialty = filters.specialty === '' || 
-      filters.specialty === 'All Specialties' || 
-      doctor.specialty === filters.specialty;
-    
-    const matchesDoctorType = filters.doctorType === '' || 
-      filters.doctorType === 'All Types' || 
-      doctor.doctorType === filters.doctorType;
-    
-    const matchesLocation = filters.location === '' || 
-      filters.location === 'All Locations' || 
-      doctor.location === filters.location;
-    
-    return matchesSearch && matchesSpecialty && matchesDoctorType && matchesLocation;
-  });
+  // 👇 ADD HERE (above filter logic)
+const getDistance = (lat1, lon1, lat2, lon2) => {
+  const R = 6371;
+
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) *
+    Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) ** 2;
+
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+};
+
+// Filter doctors based on search criteria
+const filteredDoctors = networkDoctors.filter((doctor) => {
+
+  const matchesSearch = filters.searchTerm === '' || 
+    doctor.name.toLowerCase().includes(filters.searchTerm.toLowerCase()) ||
+    doctor.specialty.toLowerCase().includes(filters.searchTerm.toLowerCase()) ||
+    doctor.hospital.toLowerCase().includes(filters.searchTerm.toLowerCase());
+
+  const matchesSpecialty = filters.specialty === '' || 
+    filters.specialty === 'All Specialties' || 
+    doctor.specialty === filters.specialty;
+
+  const matchesDoctorType = filters.doctorType === '' || 
+    filters.doctorType === 'All Types' || 
+    doctor.doctorType === filters.doctorType;
+
+  const matchesLocation = filters.location === '' || 
+    filters.location === 'All Locations' || 
+    doctor.location?.toLowerCase().includes(filters.location.toLowerCase());
+
+  // 🔥 distance filter
+  let withinRadius = true;
+
+  if (userLocation && doctor.latitude && doctor.longitude) {
+    const distance = getDistance(
+      userLocation.lat,
+      userLocation.lng,
+      doctor.latitude,
+      doctor.longitude
+    );
+
+    withinRadius = distance <= radius;
+  }
+
+  return matchesSearch && matchesSpecialty && matchesDoctorType && matchesLocation && withinRadius;
+});
 
   const handleFilterChange = (filterType, value) => {
     setFilters(prev => ({
@@ -488,7 +527,10 @@ const fetchDoctors = async () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Nearby Facilities Map */}
             <div className="lg:sticky lg:top-4" style={{ height: '700px' }}>
-              <NearbyFacilitiesMap onFacilitySelect={handleFacilitySelect} />
+             <NearbyFacilitiesMap 
+  onFacilitySelect={handleFacilitySelect}
+  onUserLocation={(loc) => setUserLocation(loc)}
+/>
             </div>
 
             {/* Doctors List */}

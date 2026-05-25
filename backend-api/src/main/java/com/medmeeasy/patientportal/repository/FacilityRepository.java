@@ -57,38 +57,39 @@ public interface FacilityRepository extends JpaRepository<Facility, UUID> {
     @Query("SELECT f FROM Facility f WHERE f.averageRating >= :minRating AND f.isActive = true AND f.isVerified = true ORDER BY f.averageRating DESC, f.totalReviews DESC")
     List<Facility> findTopRatedFacilities(@Param("minRating") BigDecimal minRating);
 
-    // 🔥🔥🔥 FINAL FIXED NEARBY QUERY (NO SCHEMA)
-    @Query(value = """
-        SELECT *
-        FROM facilities f
-        WHERE f.is_active = true
-        AND f.is_verified = true
-        AND f.latitude IS NOT NULL
-        AND f.longitude IS NOT NULL
-        AND (
-            6371000 * acos(
-                cos(radians(:latitude)) *
-                cos(radians(f.latitude)) *
-                cos(radians(f.longitude) - radians(:longitude)) +
-                sin(radians(:latitude)) *
-                sin(radians(f.latitude))
-            )
-        ) <= :radiusMeters
-        ORDER BY (
-            6371000 * acos(
-                cos(radians(:latitude)) *
-                cos(radians(f.latitude)) *
-                cos(radians(f.longitude) - radians(:longitude)) +
-                sin(radians(:latitude)) *
-                sin(radians(f.latitude))
-            )
+    // 🔥🔥🔥 FIXED NEARBY QUERY (WORKING)
+@Query(value = """
+    SELECT *
+    FROM facilities f
+    WHERE f.is_active = true
+    -- ✅ allow both verified + unverified
+    AND (f.is_verified = true OR f.is_verified = false OR f.is_verified IS NULL)
+    AND f.latitude IS NOT NULL
+    AND f.longitude IS NOT NULL
+    AND (
+        6371000 * acos(
+            cos(radians(:latitude)) *
+            cos(radians(f.latitude)) *
+            cos(radians(f.longitude) - radians(:longitude)) +
+            sin(radians(:latitude)) *
+            sin(radians(f.latitude))
         )
-    """, nativeQuery = true)
-    List<Facility> findNearbyFacilities(
-            @Param("latitude") BigDecimal latitude,
-            @Param("longitude") BigDecimal longitude,
-            @Param("radiusMeters") int radiusMeters
-    );
+    ) <= :radiusMeters
+    ORDER BY (
+        6371000 * acos(
+            cos(radians(:latitude)) *
+            cos(radians(f.latitude)) *
+            cos(radians(f.longitude) - radians(:longitude)) +
+            sin(radians(:latitude)) *
+            sin(radians(f.latitude))
+        )
+    )
+""", nativeQuery = true)
+List<Facility> findNearbyFacilities(
+        @Param("latitude") BigDecimal latitude,
+        @Param("longitude") BigDecimal longitude,
+        @Param("radiusMeters") int radiusMeters
+);
 
     // 🔹 Advanced search
     @Query("SELECT f FROM Facility f WHERE " +

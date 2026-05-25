@@ -58,29 +58,86 @@ public class LabTestService {
     // ------------------------------------------------------
     // CREATE LAB TEST
     // ------------------------------------------------------
-    public LabTestResponse create(CreateLabTestRequest req) {
+  public LabTestResponse create(
+        CreateLabTestRequest req
+) {
 
-        UUID patientId = UUID.fromString(req.getPatientUuid());
+    // ✅ PATIENT UUID
+    UUID patientId =
+            UUID.fromString(
+                    req.getPatientUuid()
+            );
 
-        ClinicPatient patient = patientRepository.findById(patientId)
-                .orElseThrow(() -> new RuntimeException("Patient not found"));
+    // ✅ FIND PATIENT
+    ClinicPatient patient =
+            patientRepository
+                    .findById(patientId)
+                    .orElseThrow(() ->
+                            new RuntimeException(
+                                    "Patient not found"
+                            )
+                    );
 
-        LabTestType type = labTestTypeRepository.findById(req.getTestTypeId())
-                .orElseThrow(() -> new RuntimeException("Test type not found"));
+    // ✅ FIND TEST TYPE
+    LabTestType type =
+            labTestTypeRepository
+                    .findById(
+                            req.getTestTypeId()
+                    )
+                    .orElseThrow(() ->
+                            new RuntimeException(
+                                    "Test type not found"
+                            )
+                    );
 
-        LabTest test = new LabTest();
-        test.setTestId(UUID.randomUUID().toString());
-        test.setPatientUuid(patientId);
-        test.setTestTypeId(type.getTestTypeId());
-        test.setStatus("Pending");
-        test.setChargedCost(type.getBaseCost()); // Double → OK
-        test.setCreatedAt(Instant.now());
+    // ✅ CREATE ENTITY
+    LabTest test = new LabTest();
 
-        labTestRepository.save(test);
+    // TEST ID
+    test.setTestId(
+            UUID.randomUUID().toString()
+    );
 
-        return toResponse(test, patient, type);
-    }
+    // FACILITY ID ✅ IMPORTANT FIX
+    test.setFacilityId(
+            req.getFacilityId()
+    );
 
+    // PATIENT UUID
+    test.setPatientUuid(
+            patientId
+    );
+
+    // TEST TYPE
+    test.setTestTypeId(
+            type.getTestTypeId()
+    );
+
+    // STATUS
+    test.setStatus(
+            "Pending"
+    );
+
+    // CHARGED COST
+    test.setChargedCost(
+            req.getChargedCost()
+    );
+
+    // CREATED DATE
+    test.setCreatedAt(
+            Instant.now()
+    );
+
+    // SAVE
+    labTestRepository.save(test);
+
+    // RESPONSE
+    return toResponse(
+            test,
+            patient,
+            type
+    );
+}
     // ------------------------------------------------------
     // UPDATE LAB TEST ✅ FINAL FIX
     // ------------------------------------------------------
@@ -121,22 +178,54 @@ public class LabTestService {
     // ------------------------------------------------------
     // MAPPER
     // ------------------------------------------------------
-    private LabTestResponse toResponse(
-            LabTest t,
-            ClinicPatient patient,
-            LabTestType type
-    ) {
-        return LabTestResponse.builder()
-                .testId(t.getTestId())
-                .patientUuid(t.getPatientUuid().toString())
-                .patientName(patient != null
-                        ? patient.getFirstName() + " " + patient.getLastName()
-                        : "Unknown")
-                .testType(type != null ? type.getTestName() : null)
-                .baseCost(type != null ? type.getBaseCost() : null)
-                .chargedCost(t.getChargedCost())
-                .status(t.getStatus())
-                .createdAt(t.getCreatedAt())
-                .build();
-    }
+   private LabTestResponse toResponse(
+        LabTest test,
+        ClinicPatient patient,
+        LabTestType type
+) {
+
+    return LabTestResponse.builder()
+
+            // TEST ID
+            .testId(
+                    test.getTestId()
+            )
+
+            // PATIENT
+            .patientUuid(
+                    test.getPatientUuid().toString()
+            )
+
+            .patientName(
+                    patient.getFirstName()
+                            + " "
+                            + patient.getLastName()
+            )
+
+            // TEST TYPE
+            .testType(
+                    type.getTestName()
+            )
+
+            // COSTS
+            .baseCost(
+                    type.getBaseCost()
+            )
+
+            .chargedCost(
+                    test.getChargedCost()
+            )
+
+            // STATUS
+            .status(
+                    test.getStatus()
+            )
+
+            // DATE
+            .createdAt(
+                    test.getCreatedAt()
+            )
+
+            .build();
+}
 }

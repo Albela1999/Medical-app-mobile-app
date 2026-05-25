@@ -1,17 +1,20 @@
 package com.medmeeasy.patientportal.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.medmeeasy.patientportal.model.enums.AppointmentStatus;
 import com.medmeeasy.patientportal.model.enums.AppointmentType;
+
 import jakarta.persistence.*;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -34,22 +37,29 @@ public class Appointment {
     @Column(name = "appointment_id", updatable = false, nullable = false)
     private UUID appointmentId;
 
-    // Patient Reference
+    // ================= PATIENT =================
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Patient patient;
 
-    // Doctor Reference
+    // ================= DOCTOR =================
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "doctor_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Doctor doctor;
 
-    // Facility Reference
+    // ================= FACILITY =================
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "facility_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Facility facility;
 
-    // Appointment Details
+    // ================= APPOINTMENT DETAILS =================
+
     @Column(name = "appointment_date", nullable = false)
     private LocalDate appointmentDate;
 
@@ -70,14 +80,16 @@ public class Appointment {
     @Builder.Default
     private AppointmentStatus status = AppointmentStatus.SCHEDULED;
 
-    // Chief Complaint
+    // ================= REASON =================
+
     @Column(name = "reason_for_visit", columnDefinition = "TEXT")
     private String reasonForVisit;
 
     @Column(name = "symptoms", columnDefinition = "TEXT")
     private String symptoms;
 
-    // Queue Management
+    // ================= QUEUE =================
+
     @Column(name = "token_number")
     private Integer tokenNumber;
 
@@ -87,7 +99,8 @@ public class Appointment {
     @Column(name = "estimated_wait_time_minutes")
     private Integer estimatedWaitTimeMinutes;
 
-    // Timing Details
+    // ================= TIMINGS =================
+
     @Column(name = "check_in_time")
     private LocalDateTime checkInTime;
 
@@ -97,7 +110,8 @@ public class Appointment {
     @Column(name = "actual_end_time")
     private LocalDateTime actualEndTime;
 
-    // Consultation Details
+    // ================= CONSULTATION =================
+
     @Column(name = "diagnosis", columnDefinition = "TEXT")
     private String diagnosis;
 
@@ -114,12 +128,15 @@ public class Appointment {
     @Column(name = "follow_up_date")
     private LocalDate followUpDate;
 
-    // Previous Appointment Reference (for follow-ups)
+    // ================= PREVIOUS APPOINTMENT =================
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "previous_appointment_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Appointment previousAppointment;
 
-    // Notes
+    // ================= NOTES =================
+
     @Column(name = "patient_notes", columnDefinition = "TEXT")
     private String patientNotes;
 
@@ -129,7 +146,8 @@ public class Appointment {
     @Column(name = "admin_notes", columnDefinition = "TEXT")
     private String adminNotes;
 
-    // Cancellation
+    // ================= CANCELLATION =================
+
     @Column(name = "cancelled_at")
     private LocalDateTime cancelledAt;
 
@@ -139,7 +157,8 @@ public class Appointment {
     @Column(name = "cancellation_reason", columnDefinition = "TEXT")
     private String cancellationReason;
 
-    // Rescheduling
+    // ================= RESCHEDULE =================
+
     @Column(name = "rescheduled_at")
     private LocalDateTime rescheduledAt;
 
@@ -149,9 +168,10 @@ public class Appointment {
     @Column(name = "reschedule_reason", columnDefinition = "TEXT")
     private String rescheduleReason;
 
-    // Review
+    // ================= REVIEW =================
+
     @Column(name = "rating")
-    private Integer rating; // 1-5
+    private Integer rating;
 
     @Column(name = "review", columnDefinition = "TEXT")
     private String review;
@@ -159,7 +179,8 @@ public class Appointment {
     @Column(name = "reviewed_at")
     private LocalDateTime reviewedAt;
 
-    // Notifications
+    // ================= NOTIFICATIONS =================
+
     @Column(name = "reminder_sent", nullable = false)
     @Builder.Default
     private Boolean reminderSent = false;
@@ -168,14 +189,16 @@ public class Appointment {
     @Builder.Default
     private Boolean confirmationSent = false;
 
-    // Video Consultation
+    // ================= VIDEO =================
+
     @Column(name = "video_link", length = 500)
     private String videoLink;
 
     @Column(name = "video_room_id", length = 100)
     private String videoRoomId;
 
-    // Audit Fields
+    // ================= AUDIT =================
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -189,72 +212,27 @@ public class Appointment {
     @Builder.Default
     private Integer version = 1;
 
-    // Business Methods
+    // ================= HELPERS =================
+
     public LocalDateTime getAppointmentDateTime() {
         return LocalDateTime.of(appointmentDate, appointmentTime);
     }
 
-    public boolean isPast() {
-        return getAppointmentDateTime().isBefore(LocalDateTime.now());
-    }
-
-    public boolean isToday() {
-        return appointmentDate.equals(LocalDate.now());
-    }
-
-    public boolean isUpcoming() {
-        return getAppointmentDateTime().isAfter(LocalDateTime.now());
-    }
-
-    public boolean canCancel() {
-        return status != null && status.canCancel() && isUpcoming();
-    }
-
-    public boolean canReschedule() {
-        return status != null && status.canReschedule() && isUpcoming();
-    }
-
-    public boolean canCheckIn() {
-        return status == AppointmentStatus.CONFIRMED && isToday();
-    }
-
-    public boolean isActive() {
-        return status != null && status.isActive();
-    }
-
-    public boolean requiresReminder() {
-        return !reminderSent && isUpcoming() && 
-               status != AppointmentStatus.CANCELLED;
-    }
-
-    public int getActualDurationMinutes() {
-        if (actualStartTime != null && actualEndTime != null) {
-            return (int) java.time.Duration.between(actualStartTime, actualEndTime).toMinutes();
-        }
-        return 0;
-    }
-
-    public int getWaitTimeMinutes() {
-        if (checkInTime != null && actualStartTime != null) {
-            return (int) java.time.Duration.between(checkInTime, actualStartTime).toMinutes();
-        }
-        return 0;
-    }
-
     @PrePersist
     protected void onCreate() {
+
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
+
         if (updatedAt == null) {
             updatedAt = LocalDateTime.now();
         }
+
         if (status == null) {
             status = AppointmentStatus.SCHEDULED;
         }
-        if (appointmentType == null) {
-            appointmentType = AppointmentType.SCHEDULED;
-        }
+
         if (estimatedDurationMinutes == null) {
             estimatedDurationMinutes = 30;
         }
