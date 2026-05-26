@@ -9,16 +9,17 @@ import java.util.UUID;
 
 public interface SampleService {
 
-    SampleResponse registerSample(SampleCreateRequest request);
+    SampleResponse registerSample(SampleCreateRequest request, UUID facilityId);
 
-    List<SampleResponse> getAllSamples();
+    List<SampleResponse> getAllSamples(UUID facilityId);
 
-    SampleResponse getSample(UUID id);          // ✅ UUID
+    SampleResponse getSample(UUID id, UUID facilityId);
 
     SampleResponse updateSample(
-            UUID id,                            // ✅ UUID
-            SampleUpdateRequest request
+            UUID id,
+            SampleUpdateRequest request,
+            UUID facilityId
     );
 
-    void deleteSample(UUID id);                 // ✅ UUID
+    void deleteSample(UUID id, UUID facilityId);
 }

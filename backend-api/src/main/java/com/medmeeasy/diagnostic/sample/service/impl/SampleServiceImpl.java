@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -18,71 +19,67 @@ public class SampleServiceImpl implements SampleService {
 
     private final SampleRepository repository;
 
-    // ✅ CREATE
     @Override
-    public SampleResponse registerSample(SampleCreateRequest request) {
-        Sample sample = Sample.builder()
-                .patientName(request.getPatientName())
-                .testName(request.getTestName())
-                .sampleType(request.getSampleType())
+    public SampleResponse registerSample(SampleCreateRequest req, UUID facilityId) {
+        Sample entity = Sample.builder()
+                .facilityId(facilityId)
+                .patientName(req.getPatientName())
+                .patientCode(req.getPatientCode())
+                .testRequestId(req.getTestRequestId())
+                .testName(req.getTestName())
+                .sampleType(req.getSampleType())
+                .doctorName(req.getDoctorName())
                 .status("COLLECTED")
                 .build();
-
-        Sample saved = repository.save(sample);
-        return toResponse(saved);
+        return toResponse(repository.save(entity));
     }
 
-    // ✅ GET ALL
     @Override
-    public List<SampleResponse> getAllSamples() {
-        return repository.findAll()
-                .stream()
+    public List<SampleResponse> getAllSamples(UUID facilityId) {
+        return repository.findByFacilityId(facilityId).stream()
                 .map(this::toResponse)
-                .toList();
+                .collect(Collectors.toList());
     }
 
-    // ✅ GET BY ID
     @Override
-    public SampleResponse getSample(UUID id) {
-        Sample sample = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sample not found"));
+    public SampleResponse getSample(UUID id, UUID facilityId) {
+        Sample sample = repository.findBySampleIdAndFacilityId(id, facilityId)
+                .orElseThrow(() -> new RuntimeException("Sample not found or access denied"));
         return toResponse(sample);
     }
 
-    // ✅ UPDATE
     @Override
-    public SampleResponse updateSample(UUID id, SampleUpdateRequest request) {
-        Sample sample = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sample not found"));
+    public SampleResponse updateSample(UUID id, SampleUpdateRequest req, UUID facilityId) {
+        Sample entity = repository.findBySampleIdAndFacilityId(id, facilityId)
+                .orElseThrow(() -> new RuntimeException("Sample not found or access denied"));
 
-        sample.setPatientName(request.getPatientName());
-        sample.setTestName(request.getTestName());
-        sample.setSampleType(request.getSampleType());
+        if (req.getPatientName() != null) entity.setPatientName(req.getPatientName());
+        if (req.getPatientCode() != null) entity.setPatientCode(req.getPatientCode());
+        if (req.getTestRequestId() != null) entity.setTestRequestId(req.getTestRequestId());
+        if (req.getTestName() != null) entity.setTestName(req.getTestName());
+        if (req.getSampleType() != null) entity.setSampleType(req.getSampleType());
+        if (req.getDoctorName() != null) entity.setDoctorName(req.getDoctorName());
+        if (req.getStatus() != null) entity.setStatus(req.getStatus());
 
-        if (request.getStatus() != null) {
-            sample.setStatus(request.getStatus());
-        }
-
-        Sample updated = repository.save(sample);
-        return toResponse(updated);
+        return toResponse(repository.save(entity));
     }
 
-    // ✅ DELETE
     @Override
-    public void deleteSample(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new RuntimeException("Sample not found");
-        }
-        repository.deleteById(id);
+    public void deleteSample(UUID id, UUID facilityId) {
+        Sample sample = repository.findBySampleIdAndFacilityId(id, facilityId)
+                .orElseThrow(() -> new RuntimeException("Sample not found or access denied"));
+        repository.delete(sample);
     }
 
-    // 🔁 ENTITY → DTO
     private SampleResponse toResponse(Sample s) {
         return SampleResponse.builder()
-                .sampleId(s.getSampleId())   // ✅ UUID → UUID (CORRECT)
+                .sampleId(s.getSampleId())
                 .patientName(s.getPatientName())
+                .patientCode(s.getPatientCode())
+                .testRequestId(s.getTestRequestId())
                 .testName(s.getTestName())
                 .sampleType(s.getSampleType())
+                .doctorName(s.getDoctorName())
                 .status(s.getStatus())
                 .collectionTime(s.getCollectionTime())
                 .build();

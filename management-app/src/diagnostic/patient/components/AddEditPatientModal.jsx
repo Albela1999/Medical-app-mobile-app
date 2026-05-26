@@ -68,15 +68,7 @@ export default function AddEditPatientModal({
           {patient ? "Edit Patient" : "Add Patient"}
         </h3>
 
-        <input
-          placeholder="Patient Code"
-          className="input"
-          value={form.patientCode}
-          disabled={!!patient}
-          onChange={(e) =>
-            setForm({ ...form, patientCode: e.target.value })
-          }
-        />
+        {/* Patient Code removed as it is now auto-generated */}
 
         <input
           placeholder="First Name *"

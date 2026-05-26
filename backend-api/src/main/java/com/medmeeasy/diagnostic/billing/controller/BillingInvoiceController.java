@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/diagnostic/billing/invoices")
+@RequestMapping("/diagnostic/billing/invoices")
 @RequiredArgsConstructor
 public class BillingInvoiceController {
 
@@ -22,37 +22,46 @@ public class BillingInvoiceController {
     // ➕ Create invoice
     @PostMapping
     public InvoiceResponse createInvoice(
-            @RequestBody CreateInvoiceRequest request) {
-        return billingInvoiceService.createInvoice(request);
+            @RequestBody CreateInvoiceRequest request,
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        return billingInvoiceService.createInvoice(request, facilityId);
     }
 
     // 📄 Get all invoices (no pagination – current UI compatible)
     @GetMapping
-    public List<InvoiceResponse> getInvoices() {
-        return billingInvoiceService.getAllInvoices();
+    public List<InvoiceResponse> getInvoices(
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        return billingInvoiceService.getAllInvoices(facilityId);
     }
 
     // 📄 Get single invoice
     @GetMapping("/{invoiceId}")
-    public InvoiceResponse getInvoice(@PathVariable UUID invoiceId) {
-        return billingInvoiceService.getInvoice(invoiceId);
+    public InvoiceResponse getInvoice(
+            @PathVariable UUID invoiceId,
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        return billingInvoiceService.getInvoice(invoiceId, facilityId);
     }
 
     // 🗑 DELETE invoice
     @DeleteMapping("/{invoiceId}")
     public ResponseEntity<Void> deleteInvoice(
-            @PathVariable UUID invoiceId) {
-
-        billingInvoiceService.deleteInvoice(invoiceId);
+            @PathVariable UUID invoiceId,
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        billingInvoiceService.deleteInvoice(invoiceId, facilityId);
         return ResponseEntity.noContent().build();
     }
 
     // ⬇ DOWNLOAD invoice PDF
     @GetMapping("/{invoiceId}/download")
     public ResponseEntity<byte[]> downloadInvoice(
-            @PathVariable UUID invoiceId) {
-
-        byte[] pdf = billingInvoiceService.generateInvoicePdf(invoiceId);
+            @PathVariable UUID invoiceId,
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        byte[] pdf = billingInvoiceService.generateInvoicePdf(invoiceId, facilityId);
 
         return ResponseEntity.ok()
                 .header(

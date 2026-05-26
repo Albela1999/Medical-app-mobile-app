@@ -9,10 +9,13 @@ import java.util.UUID;
 
 @Repository
 public interface ReportRepository extends JpaRepository<Report, UUID> {
+    List<Report> findByFacilityId(UUID facilityId);
 
     // ✅ Use ACTUAL entity field name (reportId)
-    List<Report> findTop5ByOrderByReportIdDesc();
+    List<Report> findTop5ByFacilityIdOrderByReportIdDesc(UUID facilityId);
 
     // ✅ Status-based count (already fixed earlier)
-    long countByStatus(String status);
+    long countByFacilityIdAndStatus(UUID facilityId, String status);
+
+    java.util.Optional<Report> findByReportIdAndFacilityId(UUID reportId, UUID facilityId);
 }

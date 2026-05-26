@@ -41,10 +41,10 @@ export default function EquipmentManagementPage() {
 
       {/* Counters */}
       <div className="grid grid-cols-4 gap-4 mb-6">
-        <Card label="Active Equipment" value={active} />
-        <Card label="Due for Calibration" value={calibration} />
-        <Card label="Under Maintenance" value={maintenance} />
-        <Card label="Total Equipment" value={data.length} />
+        <Card label="Active Equipment" className="bg-blue-200 p-4 rounded-lg border" value={active} />
+        <Card label="Due for Calibration" className="bg-yellow-200 p-4 rounded-lg border" value={calibration} />
+        <Card label="Under Maintenance" className="bg-red-200 p-4 rounded-lg border" value={maintenance} />
+        <Card label="Total Equipment" className="bg-green-200 p-4 rounded-lg border" value={data.length} />
       </div>
 
       {/* Table */}
@@ -65,8 +65,8 @@ export default function EquipmentManagementPage() {
   );
 }
 
-const Card = ({ label, value }) => (
-  <div className="p-4 rounded-lg bg-gray-50 border">
+const Card = ({ label, value,className }) => (  
+  <div className={className}>
     <p className="text-sm text-gray-600">{label}</p>
     <p className="text-2xl font-semibold">{value}</p>
   </div>

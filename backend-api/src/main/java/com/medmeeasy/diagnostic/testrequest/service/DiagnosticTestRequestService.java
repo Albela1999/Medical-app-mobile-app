@@ -9,13 +9,13 @@ import java.util.UUID;
 
 public interface DiagnosticTestRequestService {
 
-    DiagnosticReportRequest create(CreateTestRequestRequest req);
+    DiagnosticReportRequest create(CreateTestRequestRequest req, UUID facilityId);
 
-    DiagnosticReportRequest update(UUID reportId, UpdateTestRequestRequest req);
+    DiagnosticReportRequest update(UUID reportId, UpdateTestRequestRequest req, UUID facilityId);
 
-    List<DiagnosticReportRequest> getAll();
+    List<DiagnosticReportRequest> getAll(UUID facilityId);
 
-    void delete(UUID reportId);
+    void delete(UUID reportId, UUID facilityId);
 
     // 🔗 NEW: Create test request from referral
     DiagnosticReportRequest createFromReferral(

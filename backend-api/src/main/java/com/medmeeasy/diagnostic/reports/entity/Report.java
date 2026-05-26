@@ -18,20 +18,35 @@ public class Report {
     @Column(name = "report_id")
     private UUID reportId;
 
+    @Column(name = "facility_id", nullable = false)
+    private UUID facilityId;
+
     @Column(name = "report_code", nullable = false, unique = true)
     private String reportCode;
 
     @Column(name = "patient_name", nullable = false)
     private String patientName;
 
+    @Column(name = "patient_code")
+    private String patientCode;
+
+    @Column(name = "test_request_id")
+    private String testRequestId;
+
     @Column(name = "test_name", nullable = false)
     private String testName;
+
+    @Column(name = "doctor_name")
+    private String doctorName;
 
     @Column(name = "status", nullable = false)
     private String status;
 
     @Column(name = "generated_at")
     private LocalDateTime generatedAt;
+
+    @Column(name = "generated_by")
+    private String generatedBy;
 
     @Column(name = "verified_by")
     private String verifiedBy;

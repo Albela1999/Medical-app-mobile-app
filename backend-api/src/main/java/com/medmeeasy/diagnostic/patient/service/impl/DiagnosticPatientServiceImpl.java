@@ -21,12 +21,15 @@ public class DiagnosticPatientServiceImpl implements DiagnosticPatientService {
 
     // ✅ CREATE
     @Override
-    public PatientResponse create(CreatePatientRequest req) {
+    public PatientResponse create(CreatePatientRequest req, UUID facilityId) {
+
+        String generatedCode = generatePatientCode();
 
         DiagnosticPatient patient = DiagnosticPatient.builder()
-                .patientCode(req.getPatientCode())
+                .patientCode(generatedCode)
                 .firstName(req.getFirstName())
                 .lastName(req.getLastName())
+                .facilityId(facilityId)
                 .gender(req.getGender())
                 .age(req.getAge())
                 .phone(req.getPhone())
@@ -37,10 +40,17 @@ public class DiagnosticPatientServiceImpl implements DiagnosticPatientService {
         return toResponse(repository.save(patient));
     }
 
+    private String generatePatientCode() {
+        // Simple generation: PAT + last 6 digits of current timestamp + random (0-99)
+        long ts = System.currentTimeMillis() % 1000000L;
+        int random = (int) (Math.random() * 90) + 10; // 10-99
+        return String.format("PAT-%06d%d", ts, random);
+    }
+
     // ✅ GET ALL
     @Override
-    public List<PatientResponse> getAll() {
-        return repository.findAll()
+    public List<PatientResponse> getAll(UUID facilityId) {
+        return repository.findByFacilityId(facilityId)
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -48,10 +58,10 @@ public class DiagnosticPatientServiceImpl implements DiagnosticPatientService {
 
     // ✅ UPDATE (NULL SAFE)
     @Override
-    public PatientResponse update(UUID patientId, UpdatePatientRequest req) {
+    public PatientResponse update(UUID patientId, UpdatePatientRequest req, UUID facilityId) {
 
-        DiagnosticPatient patient = repository.findById(patientId)
-                .orElseThrow(() -> new RuntimeException("Patient not found"));
+        DiagnosticPatient patient = repository.findByPatientIdAndFacilityId(patientId, facilityId)
+                .orElseThrow(() -> new RuntimeException("Patient not found or access denied"));
 
         if (req.getFirstName() != null) patient.setFirstName(req.getFirstName());
         if (req.getLastName() != null) patient.setLastName(req.getLastName());
@@ -67,8 +77,10 @@ public class DiagnosticPatientServiceImpl implements DiagnosticPatientService {
 
     // ✅ DELETE
     @Override
-    public void delete(UUID patientId) {
-        repository.deleteById(patientId);
+    public void delete(UUID patientId, UUID facilityId) {
+        DiagnosticPatient patient = repository.findByPatientIdAndFacilityId(patientId, facilityId)
+                .orElseThrow(() -> new RuntimeException("Patient not found or access denied"));
+        repository.delete(patient);
     }
 
     // ✅ RESPONSE MAPPER

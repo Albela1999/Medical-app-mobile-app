@@ -51,9 +51,18 @@ export default function AnalyticsDashboard() {
 
       {/* Header */}
       <div className="shrink-0">
-        <h1 className="text-xl font-semibold">
-          Analytics & Reports
-        </h1>
+        <div className="flex justify-between items-center">
+          <h1 className="text-xl font-semibold">
+            Analytics & Reports
+          </h1>
+          <button
+            onClick={loadData}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+            disabled={loading}
+          >
+            {loading ? "Refreshing..." : "Refresh"}
+          </button>
+        </div>
       </div>
 
       {loading && (

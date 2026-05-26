@@ -16,6 +16,8 @@ public class InvoiceResponse {
     private String invoiceNumber;
     private UUID patientId;
     private String patientName;
+    private String patientCode;
+    private String testRequestId;
     private UUID facilityId;
     private String facilityName;
     private BigDecimal totalAmount;

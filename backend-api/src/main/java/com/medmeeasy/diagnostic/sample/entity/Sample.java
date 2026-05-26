@@ -2,39 +2,50 @@ package com.medmeeasy.diagnostic.sample.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.GenericGenerator;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
 @Table(name = "diagnostic_samples")
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Sample {
 
     @Id
-    @GeneratedValue(generator = "uuid2")
-    @GenericGenerator(name = "uuid2", strategy = "org.hibernate.id.UUIDGenerator")
-    @Column(columnDefinition = "UUID")
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "sample_id", updatable = false, nullable = false)
     private UUID sampleId;
 
-    @Column(nullable = false)
+    @Column(name = "facility_id")
+    private UUID facilityId;
+
+    @Column(name = "patient_name", nullable = false)
     private String patientName;
 
-    @Column(nullable = false)
+    @Column(name = "patient_code")
+    private String patientCode;
+
+    @Column(name = "test_request_id")
+    private String testRequestId;
+
+    @Column(name = "test_name", nullable = false)
     private String testName;
+
+    @Column(name = "doctor_name")
+    private String doctorName;
 
     @Column(nullable = false)
     private String sampleType;
 
     @Builder.Default
-    @Column(nullable = false)
+    @Column(name = "collection_time" ,nullable = false)
     private LocalDateTime collectionTime = LocalDateTime.now();
 
     @Builder.Default
     @Column(nullable = false)
-    private String status = "PENDING";  // Or "COLLECTED" / "RECEIVED"
+    private String status = "PENDING";
 }

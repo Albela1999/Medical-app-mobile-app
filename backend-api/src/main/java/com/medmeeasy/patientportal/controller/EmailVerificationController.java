@@ -18,12 +18,12 @@ import java.util.Map;
 @RequestMapping("/email-verification")
 @RequiredArgsConstructor
 @Slf4j
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"})
+@CrossOrigin(origins = { "http://localhost:3000", "http://localhost:3001" })
 @Tag(name = "Email Verification", description = "Email verification APIs")
 public class EmailVerificationController {
-    
+
     private final EmailVerificationService emailVerificationService;
-    
+
     /**
      * Verify email using token
      */
@@ -32,24 +32,22 @@ public class EmailVerificationController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> verifyEmail(
             @Parameter(description = "Verification token") @RequestParam String token) {
         log.info("REST request to verify email with token");
-        
+
         Patient patient = emailVerificationService.verifyEmail(token);
-        
+
         Map<String, Object> response = new HashMap<>();
         response.put("patientId", patient.getPatientId());
         response.put("email", patient.getEmail());
         response.put("firstName", patient.getFirstName());
         response.put("lastName", patient.getLastName());
         response.put("emailVerified", patient.getEmailVerified());
-        
+
         return ResponseEntity.ok(
-            ApiResponse.success(
-                "Email verified successfully. You can now log in.",
-                response
-            )
-        );
+                ApiResponse.success(
+                        "Email verified successfully. You can now log in.",
+                        response));
     }
-    
+
     /**
      * Resend verification email
      */
@@ -58,14 +56,12 @@ public class EmailVerificationController {
     public ResponseEntity<ApiResponse<String>> resendVerificationEmail(
             @Parameter(description = "User email address") @RequestParam String email) {
         log.info("REST request to resend verification email to: {}", email);
-        
+
         emailVerificationService.resendVerificationEmail(email);
-        
+
         return ResponseEntity.ok(
-            ApiResponse.success(
-                "Verification email has been sent to " + email,
-                "SUCCESS"
-            )
-        );
+                ApiResponse.success(
+                        "Verification email has been sent to " + email,
+                        "SUCCESS"));
     }
 }

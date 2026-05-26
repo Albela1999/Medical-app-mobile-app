@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +24,7 @@ public class DiagnosticDashboardServiceImpl
     private final InvoiceRepository invoiceRepository; // ✅ correct repo
 
     @Override
-    public Map<String, Object> getSummary() {
+    public Map<String, Object> getSummary(UUID facilityId) {
         Map<String, Object> map = new HashMap<>();
 
         // 🔹 Today time range (safe)
@@ -33,19 +34,19 @@ public class DiagnosticDashboardServiceImpl
         // 🔹 Test metrics
         map.put(
                 "todayTests",
-                repository.countTodayTests(startOfDay, endOfDay)
+                repository.countTodayTests(facilityId, startOfDay, endOfDay)
         );
         map.put(
                 "pendingReports",
-                repository.countPendingReports()
+                repository.countPendingReports(facilityId)
         );
         map.put(
                 "totalTests",
-                repository.countTotalTests()
+                repository.countTotalTests(facilityId)
         );
 
         // 🔹 Revenue (BigDecimal → safe value)
-        BigDecimal todayRevenue = invoiceRepository.sumTodayRevenue();
+        BigDecimal todayRevenue = invoiceRepository.sumTodayRevenue(facilityId);
         map.put(
                 "revenue",
                 todayRevenue != null ? todayRevenue : BigDecimal.ZERO
@@ -55,8 +56,8 @@ public class DiagnosticDashboardServiceImpl
     }
 
     @Override
-    public List<Map<String, Object>> getPendingTests() {
-        return repository.pendingTests()
+    public List<Map<String, Object>> getPendingTests(UUID facilityId) {
+        return repository.pendingTests(facilityId)
                 .stream()
                 .map(row -> Map.of(
                         "testName", row[0],
@@ -66,9 +67,9 @@ public class DiagnosticDashboardServiceImpl
     }
 
     @Override
-    public List<Map<String, Object>> getRecentReports() {
+    public List<Map<String, Object>> getRecentReports(UUID facilityId) {
         return repository
-                .recentReports(PageRequest.of(0, 5))
+                .recentReports(facilityId, PageRequest.of(0, 5))
                 .stream()
                 .map(row -> Map.of(
                         "patientName", row[0],
@@ -78,8 +79,8 @@ public class DiagnosticDashboardServiceImpl
     }
 
     @Override
-    public List<Map<String, Object>> getTopTests() {
-        return repository.topTests()
+    public List<Map<String, Object>> getTopTests(UUID facilityId) {
+        return repository.topTests(facilityId)
                 .stream()
                 .map(row -> Map.of(
                         "test", row[0],

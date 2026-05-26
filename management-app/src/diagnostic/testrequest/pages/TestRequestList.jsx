@@ -48,11 +48,12 @@ export default function TestRequestList() {
 
       {/* Table */}
       <div className="bg-white rounded-xl shadow mt-4 flex-1 overflow-hidden">
-        <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 pb-20">
+        <div className="h-full overflow-y-auto overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300 pb-20">
           <table className="w-full border-collapse">
             <thead className="sticky top-0 bg-white z-10">
               <tr className="border-b text-left text-sm text-gray-600">
                 <th className="p-3">Test ID</th>
+                <th className="p-3">Patient Code</th>
                 <th className="p-3">Patient</th>
                 <th className="p-3">Test</th>
                 <th className="p-3">Status</th>

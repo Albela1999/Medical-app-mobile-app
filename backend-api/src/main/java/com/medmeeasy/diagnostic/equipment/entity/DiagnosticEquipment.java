@@ -21,6 +21,9 @@ public class DiagnosticEquipment {
     @Column(name = "equipment_id", updatable = false, nullable = false)
     private UUID equipmentId;
 
+    @Column(name = "facility_id", nullable = false)
+    private UUID facilityId;
+
     @Column(name = "equipment_code", nullable = false, unique = true)
     private String equipmentCode;
 

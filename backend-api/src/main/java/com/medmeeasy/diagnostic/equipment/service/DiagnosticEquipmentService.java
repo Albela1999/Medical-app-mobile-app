@@ -9,9 +9,9 @@ import java.util.UUID;
 
 public interface DiagnosticEquipmentService {
 
-    DiagnosticEquipment create(CreateEquipmentRequest req);
+    DiagnosticEquipment create(CreateEquipmentRequest req, UUID facilityId);
 
-    List<DiagnosticEquipment> getAll();
+    List<DiagnosticEquipment> getAll(UUID facilityId);
 
-    DiagnosticEquipment updateStatus(UUID id, UpdateEquipmentStatusRequest req);
+    DiagnosticEquipment updateStatus(UUID id, UpdateEquipmentStatusRequest req, UUID facilityId);
 }

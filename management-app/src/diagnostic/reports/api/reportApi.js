@@ -12,3 +12,10 @@ export const downloadReport = (id) =>
   apiClient.get(`/diagnostic/reports/${id}/download`, {
     responseType: "blob",
   });
+
+export const sendReport = (id, email) =>
+  apiClient.post(`/diagnostic/reports/${id}/send?email=${email}`);
+
+// delete a report by id
+export const deleteReport = (id) =>
+  apiClient.delete(`/diagnostic/reports/${id}`);

@@ -29,7 +29,6 @@ export default function TestRequestStats({ data = [] }) {
 function StatCard({ title, value, color, flash = false }) {
   const base =
     "p-5 rounded-xl border transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg";
-
   const styles = {
     blue: "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100",
     green: "bg-green-50 border-green-200 text-green-700 hover:bg-green-100",

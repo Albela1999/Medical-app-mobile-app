@@ -2,7 +2,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import CryptoJS from 'crypto-js';
 
-import { supabase } from '../lib/supabase';
 
 const AuthContext = createContext(null);
 
@@ -237,166 +236,69 @@ const AuthProvider = ({ children }) => {
 
 const login = async (credentials, rememberMe = false) => {
   try {
-
     setLoading(true);
+    // Send login request to backend API
+    const response = await fetch(`${process.env.REACT_APP_BACKEND_URL || 'http://localhost:8080'}/auth/facility-login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email: credentials.email, password: credentials.password })
+    });
 
-    // Fetch facility from Supabase
-    const { data, error } = await supabase
-      .from('facilities')
-      .select('*')
-      .eq('email', credentials.email)
-      .eq('password', credentials.password)
-      .eq('is_active', true);
-
-    if (error) {
-      console.error(error);
-      throw error;
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Login failed');
     }
 
-    if (!data || data.length === 0) {
-      throw new Error('Invalid credentials');
+    const data = await response.json();
+    // Expected response: { token, user }
+    const { token, user } = data;
+    if (!token || !user) {
+      throw new Error('Invalid login response');
     }
 
-    // Get first matching facility
-    const facility = data[0];
-
-    // Create user object
-    const userData = {
-      id: facility.facility_id,
-
-      facility_id: facility.facility_id,
-
-      name: facility.facility_name,
-
-      email: facility.email,
-
-      role:
-        facility.facility_type?.toLowerCase() ===
-        'hospital'
-          ? 'HOSPITAL_ADMIN'
-          : facility.facility_type?.toLowerCase() ===
-            'diagnostic_center'
-          ? 'DIAGNOSTIC_CENTER'
-          : 'CLINIC_ADMIN',
-
-      facility_type: facility.facility_type,
-
-      registration_number:
-        facility.registration_number,
-
-      city: facility.city,
-
-      state: facility.state,
-
-      phone: facility.phone,
-
-      is_verified: facility.is_verified,
-
-      is_active: facility.is_active,
-    };
-
-    // Generate secure session
-    const sessionId =
-      SecurityManager.generateSecureToken();
-
-    const expiry =
-      Date.now() +
-      (
-        rememberMe
-          ? 7 * 24 * 60 * 60 * 1000
-          : 8 * 60 * 60 * 1000
-      );
-
+    // Store token securely (encrypted)
     const tokenData = {
-      user: userData,
-
-      sessionId,
-
-      expiry,
-
-      permissions:
-        USER_ROLES[userData.role]
-          ?.permissions || [],
-
-      complianceRequirements:
-        USER_ROLES[userData.role]
-          ?.complianceRequirements || [],
+      user,
+      token,
+      sessionId: SecurityManager.generateSecureToken(),
+      expiry: Date.now() + (rememberMe ? 7 * 24 * 60 * 60 * 1000 : 8 * 60 * 60 * 1000)
     };
+    const encryptedToken = SecurityManager.encrypt(tokenData);
 
-    // Encrypt token
-    const encryptedToken =
-      SecurityManager.encrypt(tokenData);
+    localStorage.setItem('authToken', encryptedToken);
+    // Store facility_id for use in X-Facility-Id request header
+    if (user.facility_id || user.id) {
+      localStorage.setItem('facility_id', user.facility_id || user.id);
+    }
+    // Store raw JWT for direct API calls
+    localStorage.setItem('jwt_token', token);
+    sessionStorage.setItem('sessionId', tokenData.sessionId);
 
-    // Store session
-    localStorage.setItem(
-      'authToken',
-      encryptedToken
-    );
-
-    localStorage.setItem(
-      'facility_id',
-      facility.facility_id
-    );
-
-    sessionStorage.setItem(
-      'sessionId',
-      sessionId
-    );
-
-    // Update auth state
-    setUser(userData);
-
+    setUser(user);
     setIsAuthenticated(true);
+    setSessionExpiry(tokenData.expiry);
 
-    setSessionExpiry(expiry);
-
-    // Audit log
-    const auditLog =
-      SecurityManager.createAuditLog(
-        'LOGIN_SUCCESS',
-        facility.facility_id,
-        {
-          role: userData.role,
-          facility: facility.facility_name,
-          rememberMe,
-        }
-      );
-
-    setAuditLogs(prev => [
-      ...prev,
-      auditLog
-    ]);
-
-    return {
-      success: true,
-      user: userData,
-    };
-
-  } catch (error) {
-
-    const auditLog =
-      SecurityManager.createAuditLog(
-        'LOGIN_FAILED',
-        credentials.email,
-        {
-          error: error.message,
-        }
-      );
-
-    setAuditLogs(prev => [
-      ...prev,
-      auditLog
-    ]);
-
-    console.error(
-      'Login failed:',
-      error
+    // Audit log for success
+    const auditLog = SecurityManager.createAuditLog(
+      'LOGIN_SUCCESS',
+      user.id || user.facility_id,
+      { role: user.role, facility: user.facility_name, rememberMe }
     );
+    setAuditLogs(prev => [...prev, auditLog]);
 
+    return { success: true, user };
+  } catch (error) {
+    const auditLog = SecurityManager.createAuditLog(
+      'LOGIN_FAILED',
+      credentials.email,
+      { error: error.message }
+    );
+    setAuditLogs(prev => [...prev, auditLog]);
+    console.error('Login failed:', error);
     throw error;
-
   } finally {
-
     setLoading(false);
   }
 };
@@ -511,6 +413,8 @@ const login = async (credentials, rememberMe = false) => {
 
     // Clear all session data
     localStorage.removeItem('authToken');
+    localStorage.removeItem('facility_id');
+    localStorage.removeItem('jwt_token');
     sessionStorage.clear();
     
     setUser(null);

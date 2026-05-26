@@ -31,6 +31,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
                 "com.medmeeasy.diagnostic.patient.repository",
                 "com.medmeeasy.diagnostic.billing.repository",
                 "com.medmeeasy.diagnostic.dashboard.repository",
+                "com.medmeeasy.diagnostic.notification.repository",
 
                 "com.medmeeasy.referral.repository"
         }
@@ -50,6 +51,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
                 "com.medmeeasy.diagnostic.qualitycontrol.entity",
                 "com.medmeeasy.diagnostic.patient.entity",
                 "com.medmeeasy.diagnostic.billing.entity",
+                "com.medmeeasy.diagnostic.notification.entity",
 
                 "com.medmeeasy.referral.entity",
                 "com.medmeeasy.clinic.billing.entity"

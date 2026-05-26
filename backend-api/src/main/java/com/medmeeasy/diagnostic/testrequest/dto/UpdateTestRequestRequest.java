@@ -8,6 +8,7 @@ import lombok.Setter;
 public class UpdateTestRequestRequest {
 
     private String patientName;
+    private String patientCode;
     private String testName;
     private String generatedBy;
     private String remarks;

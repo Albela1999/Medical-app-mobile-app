@@ -25,7 +25,4 @@ export const deleteInvoice = (id) =>
   api.delete(`/diagnostic/billing/invoices/${id}`);
 
 // ⬇ Download invoice PDF
-export const downloadInvoice = (id) =>
-  api.get(`/diagnostic/billing/invoices/${id}/download`, {
-    responseType: "blob",
-  });
+export const downloadInvoice = (id) =>  api.get(`/diagnostic/billing/invoices/${id}/download`, {  responseType: "blob",});

@@ -89,8 +89,9 @@ public class ReferralServiceImpl implements ReferralService {
         // 💰 Calculate commission only on COMPLETED
         if ("COMPLETED".equalsIgnoreCase(status)) {
 
-            BigDecimal invoiceAmount =
-                    invoiceRepository.sumTotalRevenue(); // temporary logic
+            BigDecimal invoiceAmount = referral.getReferredToId() != null
+                    ? invoiceRepository.sumTotalRevenue(referral.getReferredToId())
+                    : BigDecimal.ZERO;
 
             BigDecimal commission = calculateCommission(
                     referral.getCommissionType(),

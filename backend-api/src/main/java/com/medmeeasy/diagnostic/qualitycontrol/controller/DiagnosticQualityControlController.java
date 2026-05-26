@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/diagnostic/quality-control")
+@RequestMapping("/diagnostic/quality-control")
 @RequiredArgsConstructor
 @CrossOrigin
 public class DiagnosticQualityControlController {
@@ -21,29 +21,36 @@ public class DiagnosticQualityControlController {
     // ➕ Add QC
     @PostMapping
     public QualityControlResponse create(
-            @RequestBody CreateQualityControlRequest request
+            @RequestBody CreateQualityControlRequest request,
+            @RequestHeader("X-Facility-Id") UUID facilityId
     ) {
-        return service.create(request);
+        return service.create(request, facilityId);
     }
 
     // 📋 Get all QC
     @GetMapping
-    public List<QualityControlResponse> getAll() {
-        return service.getAll();
+    public List<QualityControlResponse> getAll(
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        return service.getAll(facilityId);
     }
 
     // ❌ Delete QC
     @DeleteMapping("/{qcId}")
-    public void delete(@PathVariable UUID qcId) {
-        service.delete(qcId);
+    public void delete(
+            @PathVariable UUID qcId,
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        service.delete(qcId, facilityId);
     }
 
     // 🔄 Update status only
     @PatchMapping("/{qcId}/status")
     public QualityControlResponse updateStatus(
             @PathVariable UUID qcId,
-            @RequestBody Map<String, String> body
+            @RequestBody Map<String, String> body,
+            @RequestHeader("X-Facility-Id") UUID facilityId
     ) {
-        return service.updateStatus(qcId, body.get("qcStatus"));
+        return service.updateStatus(qcId, body.get("qcStatus"), facilityId);
     }
 }

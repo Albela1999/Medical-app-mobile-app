@@ -19,9 +19,10 @@ public class DiagnosticQualityControlServiceImpl
     private final DiagnosticQualityControlRepository repository;
 
     @Override
-    public QualityControlResponse create(CreateQualityControlRequest req) {
+    public QualityControlResponse create(CreateQualityControlRequest req, UUID facilityId) {
 
         DiagnosticQualityControl qc = DiagnosticQualityControl.builder()
+                .facilityId(facilityId)
                 .qcType(req.getQcType())
                 .parameterName(req.getParameterName())
                 .equipmentName(req.getEquipmentName())
@@ -37,27 +38,27 @@ public class DiagnosticQualityControlServiceImpl
     }
 
     @Override
-    public List<QualityControlResponse> getAll() {
-        return repository.findAll()
+    public List<QualityControlResponse> getAll(UUID facilityId) {
+        return repository.findByFacilityId(facilityId)
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     @Override
-    public void delete(UUID qcId) {
-        if (!repository.existsById(qcId)) {
-            throw new RuntimeException("Quality Control record not found");
-        }
-        repository.deleteById(qcId);
+    public void delete(UUID qcId, UUID facilityId) {
+        DiagnosticQualityControl qc = repository.findByQcIdAndFacilityId(qcId, facilityId)
+                .orElseThrow(() ->
+                        new RuntimeException("Quality Control record not found or access denied"));
+        repository.delete(qc);
     }
 
     @Override
-    public QualityControlResponse updateStatus(UUID qcId, String qcStatus) {
+    public QualityControlResponse updateStatus(UUID qcId, String qcStatus, UUID facilityId) {
 
-        DiagnosticQualityControl qc = repository.findById(qcId)
+        DiagnosticQualityControl qc = repository.findByQcIdAndFacilityId(qcId, facilityId)
                 .orElseThrow(() ->
-                        new RuntimeException("Quality Control record not found"));
+                        new RuntimeException("Quality Control record not found or access denied"));
 
         qc.setQcStatus(qcStatus);
         return toResponse(repository.save(qc));

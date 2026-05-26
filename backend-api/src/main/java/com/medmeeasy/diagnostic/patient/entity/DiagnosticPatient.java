@@ -21,6 +21,9 @@ public class DiagnosticPatient {
     @Column(name = "patient_id")
     private UUID patientId;
 
+    @Column(name = "facility_id", nullable = false)
+    private UUID facilityId;
+
     @Column(name = "patient_code", nullable = false, unique = true)
     private String patientCode;
 

@@ -19,10 +19,12 @@ public interface DiagnosticDashboardRepository
     @Query("""
         SELECT COUNT(r)
         FROM DiagnosticReportRequest r
-        WHERE r.createdAt >= :start
+        WHERE r.facilityId = :facilityId
+          AND r.createdAt >= :start
           AND r.createdAt < :end
     """)
     long countTodayTests(
+            @Param("facilityId") UUID facilityId,
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end
     );
@@ -31,40 +33,45 @@ public interface DiagnosticDashboardRepository
     @Query("""
         SELECT COUNT(r)
         FROM DiagnosticReportRequest r
-        WHERE r.reportStatus = 'PENDING'
+        WHERE r.facilityId = :facilityId
+          AND r.reportStatus = 'PENDING'
     """)
-    long countPendingReports();
+    long countPendingReports(@Param("facilityId") UUID facilityId);
 
     // 🔹 Total lab tests
     @Query("""
         SELECT COUNT(r)
         FROM DiagnosticReportRequest r
+        WHERE r.facilityId = :facilityId
     """)
-    long countTotalTests();
+    long countTotalTests(@Param("facilityId") UUID facilityId);
 
     // 🔹 Pending test list (testName, count)
     @Query("""
         SELECT r.testName, COUNT(r)
         FROM DiagnosticReportRequest r
-        WHERE r.reportStatus = 'PENDING'
+        WHERE r.facilityId = :facilityId
+          AND r.reportStatus = 'PENDING'
         GROUP BY r.testName
     """)
-    List<Object[]> pendingTests();
+    List<Object[]> pendingTests(@Param("facilityId") UUID facilityId);
 
     // 🔹 Recent reports (TOP N via Pageable)
     @Query("""
         SELECT r.patientName, r.testName
         FROM DiagnosticReportRequest r
+        WHERE r.facilityId = :facilityId
         ORDER BY r.createdAt DESC
     """)
-    List<Object[]> recentReports(Pageable pageable);
+    List<Object[]> recentReports(@Param("facilityId") UUID facilityId, Pageable pageable);
 
     // 🔹 Most performed tests
     @Query("""
         SELECT r.testName, COUNT(r)
         FROM DiagnosticReportRequest r
+        WHERE r.facilityId = :facilityId
         GROUP BY r.testName
         ORDER BY COUNT(r) DESC
     """)
-    List<Object[]> topTests();
+    List<Object[]> topTests(@Param("facilityId") UUID facilityId);
 }

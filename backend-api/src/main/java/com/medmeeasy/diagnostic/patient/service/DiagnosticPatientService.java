@@ -9,11 +9,11 @@ import java.util.UUID;
 
 public interface DiagnosticPatientService {
 
-    PatientResponse create(CreatePatientRequest request);
+    PatientResponse create(CreatePatientRequest request, UUID facilityId);
 
-    List<PatientResponse> getAll();
+    List<PatientResponse> getAll(UUID facilityId);
 
-    PatientResponse update(UUID patientId, UpdatePatientRequest request);
+    PatientResponse update(UUID patientId, UpdatePatientRequest request, UUID facilityId);
 
-    void delete(UUID patientId);
+    void delete(UUID patientId, UUID facilityId);
 }

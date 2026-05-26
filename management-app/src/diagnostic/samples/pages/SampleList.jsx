@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { getSamples, deleteSample } from "../api/sampleApi";
+import { isToday } from "date-fns";
+import { getSamples, deleteSample, updateSample } from "../api/sampleApi";
 import SampleStats from "../components/SampleStats";
 import SampleTypesBar from "../components/SampleTypesBar";
 import SampleCard from "../components/SampleCard";
@@ -44,11 +45,23 @@ export default function SampleList() {
     load();
   };
 
+  const handleStatusChange = async (sampleId, newStatus) => {
+    try {
+      const sampleToUpdate = samples.find(s => s.sampleId === sampleId);
+      const updatedData = { ...sampleToUpdate, status: newStatus };
+      await updateSample(sampleId, updatedData);
+      load();
+    } catch (error) {
+      console.error("Failed to update status", error);
+      alert("Failed to update status.");
+    }
+  };
+
   const stats = {
-    collectedToday: samples.filter(s => s.status === "Collected").length,
-    processing: samples.filter(s => s.status === "Processing").length,
-    rejected: samples.filter(s => s.status === "Rejected").length,
-    completed: samples.filter(s => s.status === "Completed").length,
+    totalTest: samples.length,
+    processing: samples.filter(s => s.status === "PROCESSING").length,
+    rejected: samples.filter(s => s.status === "REJECTED").length,
+    completed: samples.filter(s => s.status === "COMPLETED").length,
   };
 
   const typeCounts = {
@@ -78,11 +91,12 @@ export default function SampleList() {
       <div className="mt-4 bg-white rounded-xl shadow overflow-hidden">
 
         {/* ✅ SCROLL AREA */}
-        <div className="max-h-[420px] overflow-y-auto">
+        <div className="max-h-[420px] overflow-y-auto overflow-x-auto">
           <table className="w-full border-collapse">
             <thead className="bg-gray-100 sticky top-0 z-10 shadow">
               <tr>
-                <th className="p-3">Sample ID</th>
+                <th className="p-3">Test ID</th>
+                <th className="p-3">Patient Code</th>
                 <th className="p-3">Patient</th>
                 <th className="p-3">Test</th>
                 <th className="p-3">Type</th>
@@ -101,6 +115,7 @@ export default function SampleList() {
                   onView={() => onView(sample)}
                   onEdit={() => onEdit(sample)}
                   onDelete={() => onDelete(sample.sampleId)}
+                  onStatusChange={handleStatusChange}
                 />
               ))}
             </tbody>

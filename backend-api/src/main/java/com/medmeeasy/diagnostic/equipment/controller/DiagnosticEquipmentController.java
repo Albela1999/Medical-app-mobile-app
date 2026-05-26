@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/diagnostic/equipment")
+@RequestMapping("/diagnostic/equipment")
 @RequiredArgsConstructor
 public class DiagnosticEquipmentController {
 
@@ -21,23 +21,27 @@ public class DiagnosticEquipmentController {
     // ➕ Add Equipment
     @PostMapping
     public DiagnosticEquipment create(
-            @RequestBody CreateEquipmentRequest req
+            @RequestBody CreateEquipmentRequest req,
+            @RequestHeader("X-Facility-Id") UUID facilityId
     ) {
-        return service.create(req);
+        return service.create(req, facilityId);
     }
 
     // 📋 Get All Equipment
     @GetMapping
-    public List<DiagnosticEquipment> getAll() {
-        return service.getAll();
+    public List<DiagnosticEquipment> getAll(
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        return service.getAll(facilityId);
     }
 
     // 🔄 Update Equipment Status (Action Button)
     @PutMapping("/{id}/status")
     public DiagnosticEquipment updateStatus(
             @PathVariable UUID id,
-            @RequestBody UpdateEquipmentStatusRequest req
+            @RequestBody UpdateEquipmentStatusRequest req,
+            @RequestHeader("X-Facility-Id") UUID facilityId
     ) {
-        return service.updateStatus(id, req);
+        return service.updateStatus(id, req, facilityId);
     }
 }

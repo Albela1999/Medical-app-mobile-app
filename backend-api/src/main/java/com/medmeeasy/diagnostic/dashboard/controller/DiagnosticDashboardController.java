@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/diagnostic/dashboard")
+@RequestMapping("/diagnostic/dashboard")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "http://localhost:3000")
 public class DiagnosticDashboardController {
@@ -16,22 +16,30 @@ public class DiagnosticDashboardController {
     private final DiagnosticDashboardService service;
 
     @GetMapping("/summary")
-    public Map<String, Object> summary() {
-        return service.getSummary();
+    public Map<String, Object> summary(
+            @RequestHeader("X-Facility-Id") java.util.UUID facilityId
+    ) {
+        return service.getSummary(facilityId);
     }
 
     @GetMapping("/pending-tests")
-    public List<Map<String, Object>> pendingTests() {
-        return service.getPendingTests();
+    public List<Map<String, Object>> pendingTests(
+            @RequestHeader("X-Facility-Id") java.util.UUID facilityId
+    ) {
+        return service.getPendingTests(facilityId);
     }
 
     @GetMapping("/recent-reports")
-    public List<Map<String, Object>> recentReports() {
-        return service.getRecentReports();
+    public List<Map<String, Object>> recentReports(
+            @RequestHeader("X-Facility-Id") java.util.UUID facilityId
+    ) {
+        return service.getRecentReports(facilityId);
     }
 
     @GetMapping("/top-tests")
-    public List<Map<String, Object>> topTests() {
-        return service.getTopTests();
+    public List<Map<String, Object>> topTests(
+            @RequestHeader("X-Facility-Id") java.util.UUID facilityId
+    ) {
+        return service.getTopTests(facilityId);
     }
 }

@@ -11,6 +11,10 @@ export default function IncomingReferralRow({ data, onRefresh }) {
           {data.referralCode}
         </td>
 
+        <td className="p-3 text-gray-600">
+          {data.patientCode || "-"}
+        </td>
+
         <td>
           <div className="font-medium">{data.patientName}</div>
           <div className="text-xs text-gray-500">{data.patientPhone}</div>

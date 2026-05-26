@@ -83,17 +83,56 @@ export default function InvoiceList() {
   const Arrow = ({ field }) =>
     sortField === field ? (sortDir === "asc" ? " ▲" : " ▼") : "";
 
+  // Calculate summary from filtered invoices
+  const summary = useMemo(() => {
+    const totalAmount = filteredInvoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0);
+    const paidAmount = filteredInvoices.reduce((sum, inv) => sum + (inv.amountPaid || 0), 0);
+    const unpaidAmount = Math.max(0, totalAmount - paidAmount);
+    const totalCount = filteredInvoices.length;
+    const paidCount = filteredInvoices.filter(inv => inv.paymentStatus === "PAID").length;
+    const partialCount = filteredInvoices.filter(inv => inv.paymentStatus === "PARTIAL").length;
+    const unpaidCount = filteredInvoices.filter(inv => inv.paymentStatus === "UNPAID").length;
+    return { totalAmount, paidAmount, unpaidAmount, totalCount, paidCount, partialCount, unpaidCount };
+  }, [filteredInvoices]);
+
   return (
     <div className="p-6">
       {/* Header */}
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-semibold">Billing & Invoices</h2>
-        <button
-          className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
-          onClick={() => setOpen(true)}
-        >
-          + Create Invoice
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={loadInvoices}
+            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          >
+            Refresh
+          </button>
+          <button
+            className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+            onClick={() => setOpen(true)}
+          >
+            + Create Invoice
+          </button>
+        </div>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-3 gap-4 mb-6">
+        <div className="bg-white p-4 rounded-lg shadow border">
+          <p className="text-sm text-gray-500">Total Amount</p>
+          <p className="text-2xl font-semibold">₹{summary.totalAmount.toFixed(2)}</p>
+          <p className="text-xs text-gray-400">{summary.totalCount} invoices</p>
+        </div>
+        <div className="bg-green-50 p-4 rounded-lg shadow border">
+          <p className="text-sm text-gray-500">Paid Amount</p>
+          <p className="text-2xl font-semibold text-green-700">₹{summary.paidAmount}</p>
+          <p className="text-xs text-gray-400">{summary.paidCount} paid, {summary.partialCount} partial</p>
+        </div>
+        <div className="bg-red-50 p-4 rounded-lg shadow border">
+          <p className="text-sm text-gray-500">Unpaid Amount</p>
+          <p className="text-2xl font-semibold text-red-700">₹{summary.unpaidAmount}</p>
+          <p className="text-xs text-gray-400">{summary.unpaidCount} unpaid</p>
+        </div>
       </div>
 
       {/* Search */}
@@ -106,7 +145,7 @@ export default function InvoiceList() {
 
       {/* Table */}
       <div className="bg-white rounded-lg shadow">
-  <div className="max-h-[420px] overflow-y-auto">
+  <div className="max-h-[420px] overflow-y-auto overflow-x-auto">
     <table className="w-full border-collapse">
       <thead className="sticky top-0 bg-white z-10 shadow-sm">
         <tr className="border-b text-left text-gray-600">
@@ -116,6 +155,7 @@ export default function InvoiceList() {
           >
             Invoice No <Arrow field="invoiceNumber" />
           </th>
+          <th className="p-3">Patient Code</th>
 
           <th
             className="p-3 cursor-pointer"
@@ -156,6 +196,7 @@ export default function InvoiceList() {
         {filteredInvoices.map((inv) => (
           <tr key={inv.invoiceId} className="border-b hover:bg-gray-50">
             <td className="p-3">{inv.invoiceNumber}</td>
+            <td className="p-3">{inv.patientCode || "-"}</td>
             <td className="p-3">{inv.patientName}</td>
             <td className="p-3">₹{inv.totalAmount}</td>
 

@@ -11,34 +11,38 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/diagnostic/test-requests")
+@RequestMapping("/diagnostic/test-requests")
 @RequiredArgsConstructor
 public class DiagnosticTestRequestController {
 
     private final DiagnosticTestRequestService service;
 
     @GetMapping
-    public List<DiagnosticReportRequest> getAll() {
-        return service.getAll();
+    public List<DiagnosticReportRequest> getAll(
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        return service.getAll(facilityId);
     }
 
     @PostMapping
     public DiagnosticReportRequest create(
-            @RequestBody CreateTestRequestRequest request
+            @RequestBody CreateTestRequestRequest request,
+            @RequestHeader("X-Facility-Id") UUID facilityId
     ) {
-        return service.create(request);
+        return service.create(request, facilityId);
     }
 
     @PutMapping("/{id}")
     public DiagnosticReportRequest update(
             @PathVariable UUID id,
-            @RequestBody UpdateTestRequestRequest request
+            @RequestBody UpdateTestRequestRequest request,
+            @RequestHeader("X-Facility-Id") UUID facilityId
     ) {
-        return service.update(id, request);
+        return service.update(id, request, facilityId);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable UUID id) {
-        service.delete(id);
+    public void delete(@PathVariable UUID id, @RequestHeader("X-Facility-Id") UUID facilityId) {
+        service.delete(id, facilityId);
     }
 }

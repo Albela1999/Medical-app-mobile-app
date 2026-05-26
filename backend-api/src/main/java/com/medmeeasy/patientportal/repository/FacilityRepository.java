@@ -130,4 +130,9 @@ List<Facility> findNearbyFacilities(
 
     // 🔹 Pending
     List<Facility> findByIsVerifiedFalseAndIsActiveTrue();
+
+    // 🔹 Find by email (for login)
+    Optional<Facility> findByEmail(String email);
+
+    Optional<Facility> findByEmailAndIsActiveTrue(String email);
 }

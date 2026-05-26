@@ -17,6 +17,7 @@ export default function TestRequestRow({
   return (
     <tr className="border-b text-sm hover:bg-gray-50">
       <td className="p-3">{item.testRequestId}</td>
+      <td className="p-3">{item.patientCode || "-"}</td>
       <td>{item.patientName}</td>
       <td>{item.testName}</td>
       <td className="font-medium text-blue-600">

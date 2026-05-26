@@ -7,9 +7,11 @@ import lombok.Setter;
 @Setter
 public class CreateTestRequestRequest {
     private String testRequestId; // required only for CREATE
+    private String patientCode;
     private String patientName;
     private String testName;
     private String generatedBy;
     private String remarks;
+    private String doctorName;
     private String reportStatus; // optional
 }

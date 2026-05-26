@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Base API configuration
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080/api';
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
 
 // Create axios instance with default config
 const apiClient = axios.create({
@@ -22,12 +22,16 @@ export const invoiceAPI = {
 };
 
 
-// Request interceptor - add auth token if available
+// Request interceptor - add auth token and facility id if available
 apiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('authToken');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    const facilityId = localStorage.getItem('facility_id');
+    if (facilityId) {
+      config.headers['X-Facility-Id'] = facilityId;
     }
     return config;
   },

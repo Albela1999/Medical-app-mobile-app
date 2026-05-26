@@ -21,9 +21,18 @@ public class HomeCollectionRequest {
     @Column(name = "home_collection_id", updatable = false, nullable = false)
     private UUID homeCollectionId;
 
+    @Column(name = "facility_id", nullable = false)
+    private UUID facilityId;
+
     // ---------------- Patient Info ----------------
     @Column(name = "patient_name", nullable = false)
     private String patientName;
+
+    @Column(name = "patient_code")
+    private String patientCode;
+
+    @Column(name = "test_request_id")
+    private String testRequestId;
 
     @Column(name = "patient_phone", nullable = false)
     private String patientPhone;
@@ -34,6 +43,9 @@ public class HomeCollectionRequest {
     // ---------------- Test Info ----------------
     @Column(name = "test_names", columnDefinition = "TEXT", nullable = false)
     private String testNames;
+
+    @Column(name = "doctor_name")
+    private String doctorName;
 
     @Column(name = "preferred_date", nullable = false)
     private LocalDate preferredDate;

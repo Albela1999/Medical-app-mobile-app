@@ -18,12 +18,16 @@ import java.util.List;
 import java.util.UUID;
 
 public interface SampleRepository extends JpaRepository<Sample, UUID> {
+    List<Sample> findByFacilityId(UUID facilityId);
+
+    java.util.Optional<Sample> findBySampleIdAndFacilityId(UUID sampleId, UUID facilityId);
 
     @Query("""
         SELECT s.testName, COUNT(s)
         FROM Sample s
+        WHERE s.facilityId = :facilityId
         GROUP BY s.testName
         ORDER BY COUNT(s) DESC
     """)
-    List<Object[]> findMostPerformedTests();
+    List<Object[]> findMostPerformedTests(UUID facilityId);
 }

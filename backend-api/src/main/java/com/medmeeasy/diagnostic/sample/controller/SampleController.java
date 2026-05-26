@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/diagnostic/samples")
+@RequestMapping("/diagnostic/samples")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class SampleController {
@@ -21,35 +21,45 @@ public class SampleController {
     // ✅ CREATE
     @PostMapping
     public SampleResponse registerSample(
-            @RequestBody SampleCreateRequest request
+            @RequestBody SampleCreateRequest request,
+            @RequestHeader("X-Facility-Id") UUID facilityId
     ) {
-        return sampleService.registerSample(request);
+        return sampleService.registerSample(request, facilityId);
     }
 
     // ✅ GET ALL
     @GetMapping
-    public List<SampleResponse> getAllSamples() {
-        return sampleService.getAllSamples();
+    public List<SampleResponse> getAllSamples(
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        return sampleService.getAllSamples(facilityId);
     }
 
     // ✅ GET BY ID
     @GetMapping("/{id}")
-    public SampleResponse getSample(@PathVariable UUID id) {
-        return sampleService.getSample(id);
+    public SampleResponse getSample(
+            @PathVariable UUID id,
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        return sampleService.getSample(id, facilityId);
     }
 
     // ✅ UPDATE
     @PutMapping("/{id}")
     public SampleResponse updateSample(
             @PathVariable UUID id,
-            @RequestBody SampleUpdateRequest request
+            @RequestBody SampleUpdateRequest request,
+            @RequestHeader("X-Facility-Id") UUID facilityId
     ) {
-        return sampleService.updateSample(id, request);
+        return sampleService.updateSample(id, request, facilityId);
     }
 
     // ✅ DELETE
     @DeleteMapping("/{id}")
-    public void deleteSample(@PathVariable UUID id) {
-        sampleService.deleteSample(id);
+    public void deleteSample(
+            @PathVariable UUID id,
+            @RequestHeader("X-Facility-Id") UUID facilityId
+    ) {
+        sampleService.deleteSample(id, facilityId);
     }
 }

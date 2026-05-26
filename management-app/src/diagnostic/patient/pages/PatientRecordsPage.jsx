@@ -73,7 +73,7 @@ export default function PatientRecordsPage() {
 
       {/* 🔽 SCROLLABLE TABLE AREA */}
       <div className="border rounded-lg bg-white shadow-sm">
-        <div className="max-h-[420px] overflow-y-auto">
+        <div className="max-h-[420px] overflow-y-auto overflow-x-auto">
           {loading ? (
             <div className="text-gray-500 p-4">Loading patients...</div>
           ) : (

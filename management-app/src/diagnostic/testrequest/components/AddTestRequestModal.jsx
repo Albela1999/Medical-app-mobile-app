@@ -1,17 +1,57 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createTestRequest } from "../api/testRequestApi";
+import { getPatients } from "../../patient/api/patientApi";
+import { doctorAPI } from "../../../utils/api";
 
 export default function AddTestRequestModal({ onClose, onSuccess }) {
+  const [patients, setPatients] = useState([]);
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const [form, setForm] = useState({
     testRequestId: "",
     patientName: "",
+    patientCode: "",
     testName: "",
+    doctorName: "",
     generatedBy: "",
     remarks: "",
   });
 
+  const handlePatientChange = (e) => {
+    const name = e.target.value;
+    const selected = patients.find(p => p.name === name);
+    setForm({ 
+      ...form, 
+      patientName: name, 
+      patientCode: selected?.patientCode || "" 
+    });
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [patientsRes, doctorsRes] = await Promise.all([
+          getPatients(),
+          doctorAPI.getAll(),
+        ]);
+        setPatients(patientsRes.data || []);
+        setDoctors(doctorsRes.data || doctorsRes || []); // handle different response shapes
+      } catch (error) {
+        console.error("Failed to fetch data for dropdowns", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
   const submit = async () => {
     try {
+      if (!form.patientName || !form.testName) {
+        alert("Please select a patient and enter a test name.");
+        return;
+      }
       await createTestRequest(form);
       onSuccess();   // reload list
       onClose();     // close modal
@@ -22,35 +62,51 @@ export default function AddTestRequestModal({ onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl p-6 w-[420px]">
-        <h3 className="text-lg font-semibold mb-4">
+      <div className="bg-white rounded-xl p-6 w-[450px] shadow-2xl">
+        <h3 className="text-xl font-bold mb-4 text-gray-800">
           Add Test Request
         </h3>
 
-        {/* Test Request ID */}
-        <input
-          placeholder="Test Request ID (e.g. TR-001)"
-          className="w-full border p-2 rounded mb-3"
-          value={form.testRequestId}
-          onChange={(e) =>
-            setForm({ ...form, testRequestId: e.target.value })
-          }
-        />
+        {/* Business ID removed as it is now auto-generated */}
 
-        {/* Patient Name */}
-        <input
-          placeholder="Patient Name"
-          className="w-full border p-2 rounded mb-3"
+        {/* Patient Preference */}
+        <label className="block text-sm font-medium text-gray-700 mb-1">Select Patient</label>
+        <select
+          className="w-full border p-2 rounded mb-3 focus:ring-2 focus:ring-blue-500 outline-none"
           value={form.patientName}
-          onChange={(e) =>
-            setForm({ ...form, patientName: e.target.value })
-          }
-        />
+          onChange={handlePatientChange}
+          disabled={loading}
+        >
+          <option value="">{loading ? "Loading patients..." : "-- Select Patient --"}</option>
+          {patients.map((p) => (
+            <option key={p.patientId} value={p.name}>
+              {p.name} ({p.patientCode || p.phone})
+            </option>
+          ))}
+        </select>
+
+        {/* Doctor Reference */}
+        <label className="block text-sm font-medium text-gray-700 mb-1">Doctor Reference</label>
+        <select
+          className="w-full border p-2 rounded mb-3 focus:ring-2 focus:ring-blue-500 outline-none"
+          value={form.doctorName}
+          onChange={(e) => setForm({ ...form, doctorName: e.target.value })}
+          disabled={loading}
+        >
+          <option value="">{loading ? "Loading doctors..." : "-- Select Referring Doctor --"}</option>
+          {Array.isArray(doctors) && doctors.map((d) => (
+             <option key={d.doctorId || d.id} value={`${d.firstName} ${d.lastName}`}>
+               Dr. {d.firstName} {d.lastName} ({d.specialization})
+             </option>
+          ))}
+          <option value="Self / Walk-in">Self / Walk-in</option>
+        </select>
 
         {/* Test Name */}
+        <label className="block text-sm font-medium text-gray-700 mb-1">Test Name</label>
         <input
-          placeholder="Test Name"
-          className="w-full border p-2 rounded mb-3"
+          placeholder="e.g. CBC, Lipid Profile"
+          className="w-full border p-2 rounded mb-3 focus:ring-2 focus:ring-blue-500 outline-none"
           value={form.testName}
           onChange={(e) =>
             setForm({ ...form, testName: e.target.value })
@@ -58,9 +114,10 @@ export default function AddTestRequestModal({ onClose, onSuccess }) {
         />
 
         {/* Generated By */}
+        <label className="block text-sm font-medium text-gray-700 mb-1">Assigned To / Technician</label>
         <input
-          placeholder="Generated By (Lab Technician)"
-          className="w-full border p-2 rounded mb-3"
+          placeholder="Technician Name"
+          className="w-full border p-2 rounded mb-3 focus:ring-2 focus:ring-blue-500 outline-none"
           value={form.generatedBy}
           onChange={(e) =>
             setForm({ ...form, generatedBy: e.target.value })
@@ -68,10 +125,11 @@ export default function AddTestRequestModal({ onClose, onSuccess }) {
         />
 
         {/* Remarks */}
+        <label className="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
         <textarea
-          placeholder="Remarks (optional)"
-          className="w-full border p-2 rounded mb-4"
-          rows={3}
+          placeholder="Clinical notes or instructions..."
+          className="w-full border p-2 rounded mb-4 focus:ring-2 focus:ring-blue-500 outline-none"
+          rows={2}
           value={form.remarks}
           onChange={(e) =>
             setForm({ ...form, remarks: e.target.value })
@@ -79,19 +137,20 @@ export default function AddTestRequestModal({ onClose, onSuccess }) {
         />
 
         {/* Actions */}
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 border rounded"
+            className="px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancel
           </button>
 
           <button
             onClick={submit}
-            className="px-4 py-2 bg-blue-600 text-white rounded"
+            disabled={loading}
+            className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-md disabled:bg-blue-300"
           >
-            Add Request
+            {loading ? "Loading..." : "Add Request"}
           </button>
         </div>
       </div>

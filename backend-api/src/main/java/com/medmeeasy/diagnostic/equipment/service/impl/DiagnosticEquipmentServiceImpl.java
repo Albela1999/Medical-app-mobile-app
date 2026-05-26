@@ -20,11 +20,12 @@ public class DiagnosticEquipmentServiceImpl
     private final DiagnosticEquipmentRepository repository;
 
     @Override
-    public DiagnosticEquipment create(CreateEquipmentRequest req) {
+    public DiagnosticEquipment create(CreateEquipmentRequest req, UUID facilityId) {
 
         DiagnosticEquipment equipment = DiagnosticEquipment.builder()
                 .equipmentCode(req.getEquipmentCode())
                 .equipmentName(req.getEquipmentName())
+                .facilityId(facilityId)
                 .model(req.getModel())
                 .lastCalibrationDate(req.getLastCalibrationDate())
                 .nextServiceDate(req.getNextServiceDate())
@@ -36,18 +37,19 @@ public class DiagnosticEquipmentServiceImpl
     }
 
     @Override
-    public List<DiagnosticEquipment> getAll() {
-        return repository.findAll();
+    public List<DiagnosticEquipment> getAll(UUID facilityId) {
+        return repository.findByFacilityId(facilityId);
     }
 
     @Override
     public DiagnosticEquipment updateStatus(
             UUID equipmentId,
-            UpdateEquipmentStatusRequest req
+            UpdateEquipmentStatusRequest req,
+            UUID facilityId
     ) {
-        DiagnosticEquipment equipment = repository.findById(equipmentId)
+        DiagnosticEquipment equipment = repository.findByEquipmentIdAndFacilityId(equipmentId, facilityId)
                 .orElseThrow(() ->
-                        new RuntimeException("Equipment not found"));
+                        new RuntimeException("Equipment not found or access denied"));
 
         equipment.setStatus(req.getStatus());
 

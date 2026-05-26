@@ -21,10 +21,10 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     private final InvoiceRepository invoiceRepository;
 
     // ---------------- REVENUE ANALYTICS ----------------
-@Override
-public RevenueAnalyticsResponse getRevenueAnalytics() {
+    @Override
+    public RevenueAnalyticsResponse getRevenueAnalytics(UUID facilityId) {
 
-    List<Invoice> invoices = invoiceRepository.findAll();
+        List<Invoice> invoices = invoiceRepository.findByFacilityId(facilityId);
 
     BigDecimal totalRevenue = BigDecimal.ZERO;
     BigDecimal paidAmount = BigDecimal.ZERO;
@@ -52,12 +52,13 @@ public RevenueAnalyticsResponse getRevenueAnalytics() {
     // ---------------- INVOICE REPORT ----------------
     @Override
     public List<InvoiceReportRow> getInvoiceReport(
+            UUID facilityId,
             LocalDate from,
             LocalDate to,
             String status
     ) {
 
-        return invoiceRepository.findAll().stream()
+        return invoiceRepository.findByFacilityId(facilityId).stream()
                 .filter(i -> {
                     LocalDate date = i.getInvoiceDate();
                     return (from == null || !date.isBefore(from)) &&

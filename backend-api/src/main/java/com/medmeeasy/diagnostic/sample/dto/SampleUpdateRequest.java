@@ -8,7 +8,10 @@ import lombok.Setter;
 public class SampleUpdateRequest {
 
     private String patientName;
+    private String patientCode;
+    private String testRequestId;
     private String testName;
     private String sampleType;
+    private String doctorName;
     private String status;
 }

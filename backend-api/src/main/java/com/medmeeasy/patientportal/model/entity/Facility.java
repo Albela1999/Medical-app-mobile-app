@@ -74,6 +74,10 @@ public class Facility {
     @Column(name = "website", length = 200)
     private String website;
 
+    // Authentication
+    @Column(name = "password", length = 255)
+    private String password;
+
     // Operating Hours
     @Column(name = "operating_hours_start")
     private LocalTime operatingHoursStart;

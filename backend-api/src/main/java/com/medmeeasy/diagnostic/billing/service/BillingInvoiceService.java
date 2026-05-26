@@ -8,13 +8,14 @@ import java.util.UUID;
 
 public interface BillingInvoiceService {
 
-    InvoiceResponse createInvoice(CreateInvoiceRequest request);
+    InvoiceResponse createInvoice(CreateInvoiceRequest request, UUID facilityId);
 
-    List<InvoiceResponse> getAllInvoices();
+    List<InvoiceResponse> getAllInvoices(UUID facilityId);
 
-    InvoiceResponse getInvoice(UUID invoiceId);
+    InvoiceResponse getInvoice(UUID invoiceId, UUID facilityId);
 
-    void deleteInvoice(UUID invoiceId);
+    void deleteInvoice(UUID invoiceId, UUID facilityId);
 
-    byte[] generateInvoicePdf(UUID invoiceId);
+    byte[] generateInvoicePdf(UUID invoiceId, UUID facilityId);
+    // byte[] generateInvoiceExcel(UUID invoiceId, UUID facilityId);
 }

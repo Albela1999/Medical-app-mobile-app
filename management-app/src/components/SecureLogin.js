@@ -238,10 +238,10 @@ const SecureLogin = ({ selectedRole, onRoleSelect, onBackToRoleSelection }) => {
   };
 
   const demoCredentials = [
-    { role: 'Doctor Portal', email: 'doctor@medmeeasy.com', password: 'doctor123' },
-    { role: 'Hospital Management', email: 'admin@hospital.com', password: 'hospital123' },
-    { role: 'Clinic Admin', email: 'admin@clinic.com', password: 'clinic123' },
-    { role: 'Diagnostic Center', email: 'demo@diagnostics.com', password: 'diagnostic123' }
+    { role: 'Doctor Portal', email: 'doctor@medmeeasy.com', password: 'Pass@123' },
+    { role: 'Hospital Management', email: 'admin@hospital.com', password: 'Pass@123' },
+    { role: 'Clinic Admin', email: 'sunriseclinic@gmail.com', password: 'Pass@123' },
+    { role: 'Diagnostic Center', email: 'vishal@gmail.com', password: 'Pass@123' }
   ];
 
   const RoleIcon = getRoleIcon(selectedRole);

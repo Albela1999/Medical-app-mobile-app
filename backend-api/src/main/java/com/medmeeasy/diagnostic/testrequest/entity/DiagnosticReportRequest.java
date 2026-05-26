@@ -20,17 +20,19 @@ public class DiagnosticReportRequest {
     @Column(name = "report_id", nullable = false, updatable = false)
     private UUID reportId;
 
+    @Column(name = "facility_id")
+    private UUID facilityId;
+
     /**
      * Business ID
      * Must be set ONLY during creation
      * NEVER updated afterwards
      */
-    @Column(
-        name = "test_request_id",
-        nullable = false,
-        updatable = false
-    )
+    @Column(name = "test_request_id", nullable = false, updatable = false)
     private String testRequestId;
+
+    @Column(name = "patient_code")
+    private String patientCode;
 
     @Column(name = "patient_name", nullable = false)
     private String patientName;
@@ -43,6 +45,9 @@ public class DiagnosticReportRequest {
 
     @Column(name = "report_status", nullable = false)
     private String reportStatus = "GENERATED";
+
+    @Column(name = "doctor_name")
+    private String doctorName;
 
     @Column(name = "report_file_url")
     private String reportFileUrl;

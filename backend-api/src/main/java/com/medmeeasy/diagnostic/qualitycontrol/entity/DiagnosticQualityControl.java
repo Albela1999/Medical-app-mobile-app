@@ -20,6 +20,9 @@ public class DiagnosticQualityControl {
     @Column(name = "qc_id")
     private UUID qcId;
 
+    @Column(name = "facility_id", nullable = false)
+    private UUID facilityId;
+
     @Column(name = "qc_type", nullable = false)
     private String qcType;
 

@@ -11,7 +11,7 @@ This guide documents the upgrade of the MedMeeasy Patient Portal API from Spring
 
 ### 2. Compatibility Analysis ✅ COMPLETED
 The following components have been analyzed for compatibility:
-
+ 
 #### Compatible Components:
 - **Java 21**: ✅ Fully supported by Spring Boot 3.5
 - **PostgreSQL Driver**: ✅ Current version is compatible

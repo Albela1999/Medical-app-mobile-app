@@ -3,6 +3,7 @@ package com.medmeeasy.diagnostic.billing.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
@@ -19,7 +20,8 @@ import java.util.UUID;
 public class Invoice {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(generator = "uuid2")
+    @GenericGenerator(name = "uuid2", strategy = "org.hibernate.id.UUIDGenerator")
     @Column(name = "invoice_id", nullable = false, updatable = false)
     private UUID invoiceId;
 
@@ -31,6 +33,12 @@ public class Invoice {
 
     @Column(name = "patient_name")
     private String patientName;
+
+    @Column(name = "patient_code")
+    private String patientCode;
+
+    @Column(name = "test_request_id")
+    private String testRequestId;
 
     @Column(name = "facility_id", nullable = false)
     private UUID facilityId;

@@ -14,36 +14,42 @@ import java.util.UUID;
 public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
 
     // ===== COUNTS =====
-    long countByPaymentStatus(String paymentStatus);
+    long countByFacilityIdAndPaymentStatus(UUID facilityId, String paymentStatus);
+
+    List<Invoice> findByFacilityId(UUID facilityId);
+
+    java.util.Optional<Invoice> findByInvoiceIdAndFacilityId(UUID invoiceId, UUID facilityId);
 
     // ===== REVENUE =====
 
-    @Query("SELECT COALESCE(SUM(i.totalAmount), 0) FROM Invoice i")
-    BigDecimal sumTotalRevenue();
+    @Query("SELECT COALESCE(SUM(i.totalAmount), 0) FROM Invoice i WHERE i.facilityId = :facilityId")
+    BigDecimal sumTotalRevenue(UUID facilityId);
 
     @Query("""
         SELECT COALESCE(SUM(i.totalAmount), 0)
         FROM Invoice i
-        WHERE i.invoiceDate = CURRENT_DATE
+        WHERE i.facilityId = :facilityId AND i.invoiceDate = CURRENT_DATE
     """)
-    BigDecimal sumTodayRevenue();
+    BigDecimal sumTodayRevenue(UUID facilityId);
 
     @Query("""
         SELECT COALESCE(SUM(i.totalAmount), 0)
         FROM Invoice i
-        WHERE i.invoiceDate BETWEEN :start AND :end
+        WHERE i.facilityId = :facilityId AND i.invoiceDate BETWEEN :start AND :end
     """)
-    BigDecimal sumRevenueBetween(LocalDate start, LocalDate end);
+    BigDecimal sumRevenueBetween(UUID facilityId, LocalDate start, LocalDate end);
 
     // ===== REPORT =====
     @Query("""
         SELECT i
         FROM Invoice i
-        WHERE i.invoiceDate BETWEEN :from AND :to
+        WHERE i.facilityId = :facilityId
+          AND i.invoiceDate BETWEEN :from AND :to
           AND (:status IS NULL OR :status = '' OR i.paymentStatus = :status)
         ORDER BY i.invoiceDate DESC
     """)
     List<Invoice> fetchInvoiceReport(
+            UUID facilityId,
             LocalDate from,
             LocalDate to,
             String status

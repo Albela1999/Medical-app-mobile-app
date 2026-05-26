@@ -1,6 +1,6 @@
 import api from "../../../utils/api";
 
-const BASE = "/diagnostic/patients"; // ✅ ONLY here
+const BASE = "/diagnostic/patients";  
 
 export const getPatients = () => api.get(BASE);
 

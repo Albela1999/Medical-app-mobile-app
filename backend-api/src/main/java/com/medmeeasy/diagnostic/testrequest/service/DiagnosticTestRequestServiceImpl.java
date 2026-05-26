@@ -21,21 +21,31 @@ public class DiagnosticTestRequestServiceImpl
     // CREATE TEST REQUEST (NORMAL)
     // =========================
     @Override
-    public DiagnosticReportRequest create(CreateTestRequestRequest req) {
+    public DiagnosticReportRequest create(CreateTestRequestRequest req, UUID facilityId) {
 
         DiagnosticReportRequest entity = new DiagnosticReportRequest();
 
-        // 🔥 REQUIRED & IMMUTABLE
-        entity.setTestRequestId(req.getTestRequestId());
+        // 🔥 AUTO-GENERATED & IMMUTABLE
+        entity.setTestRequestId(generateTestRequestId());
+        entity.setFacilityId(facilityId);
 
         entity.setPatientName(req.getPatientName());
+        entity.setPatientCode(req.getPatientCode()); // ✅ Linked Patient Code
         entity.setTestName(req.getTestName());
         entity.setGeneratedBy(req.getGeneratedBy());
         entity.setRemarks(req.getRemarks());
+        entity.setDoctorName(req.getDoctorName());
 
         entity.setReportStatus("GENERATED");
 
         return repository.save(entity);
+    }
+
+    private String generateTestRequestId() {
+        // Pattern: TR + last 6 digits of timestamp + random (0-99)
+        long ts = System.currentTimeMillis() % 1000000L;
+        int random = (int) (Math.random() * 90) + 10;
+        return String.format("TR-%06d%d", ts, random);
     }
 
     // =========================
@@ -73,12 +83,13 @@ public class DiagnosticTestRequestServiceImpl
     @Override
     public DiagnosticReportRequest update(
             UUID reportId,
-            UpdateTestRequestRequest req
+            UpdateTestRequestRequest req,
+            UUID facilityId
     ) {
 
-        DiagnosticReportRequest entity = repository.findById(reportId)
+        DiagnosticReportRequest entity = repository.findByReportIdAndFacilityId(reportId, facilityId)
                 .orElseThrow(() ->
-                        new RuntimeException("Test Request not found: " + reportId)
+                        new RuntimeException("Test Request not found or access denied: " + reportId)
                 );
 
         /*
@@ -88,6 +99,10 @@ public class DiagnosticTestRequestServiceImpl
 
         if (req.getPatientName() != null) {
             entity.setPatientName(req.getPatientName());
+        }
+
+        if (req.getPatientCode() != null) {
+            entity.setPatientCode(req.getPatientCode());
         }
 
         if (req.getTestName() != null) {
@@ -113,15 +128,19 @@ public class DiagnosticTestRequestServiceImpl
     // GET ALL
     // =========================
     @Override
-    public List<DiagnosticReportRequest> getAll() {
-        return repository.findAll();
+    public List<DiagnosticReportRequest> getAll(UUID facilityId) {
+        return repository.findByFacilityId(facilityId);
     }
 
     // =========================
     // DELETE
     // =========================
     @Override
-    public void delete(UUID reportId) {
-        repository.deleteById(reportId);
+    public void delete(UUID reportId, UUID facilityId) {
+        DiagnosticReportRequest entity = repository.findByReportIdAndFacilityId(reportId, facilityId)
+                .orElseThrow(() ->
+                        new RuntimeException("Test Request not found or access denied: " + reportId)
+                );
+        repository.delete(entity);
     }
 }

@@ -79,6 +79,8 @@ export default function HomeCollectionTable({
         <table className="w-full">
           <thead className="bg-gray-100 text-sm sticky top-0 z-10">
             <tr>
+              <th className="p-3 text-left">Test ID</th>
+              <th className="p-3 text-left">Patient Code</th>
               <th className="p-3 text-left">Patient</th>
               <th className="p-3 text-left">Tests</th>
               <th className="p-3 text-left">Date</th>
@@ -90,9 +92,15 @@ export default function HomeCollectionTable({
           <tbody>
             {data.map((row) => (
               <tr
-                key={row.homeCollectionId}
+                key={row.collectionId || row.homeCollectionId}
                 className="border-t hover:bg-gray-50 text-sm"
               >
+                <td className="p-3 text-gray-600 font-mono text-xs">
+                  {row.testRequestId || "-"}
+                </td>
+                <td className="p-3 text-gray-700">
+                  {row.patientCode || "-"}
+                </td>
                 {/* Patient + Address */}
                 <td className="p-3">
                   <div className="font-medium">

@@ -16,7 +16,11 @@ export default function InvoiceItemsTable({ items, setItems }) {
 
   const updateItem = (index, field, value) => {
     const updated = [...items];
-    updated[index][field] = value;
+    if (field === 'quantity' || field === 'unitPrice') {
+      updated[index][field] = parseFloat(value) || 0;
+    } else {
+      updated[index][field] = value;
+    }
     setItems(updated);
   };
 
